@@ -45,15 +45,15 @@ If the `layered.pages.dev` name is taken, Cloudflare adds a suffix, such as `lay
 npx wrangler d1 create layered-db
 ```
 
-Copy the `database_id` it prints. The repository never holds a real id: `worker/wrangler.toml` has the placeholder `LAYERED_DB_ID`, and CI swaps it in at deploy time. Do the same once by hand to apply the migrations:
+Copy the `database_id` it prints. The repository never holds a real id: `services/notifier/wrangler.toml` has the placeholder `LAYERED_DB_ID`, and CI swaps it in at deploy time. Do the same once by hand to apply the migrations:
 
 ```sh
-sed "s/LAYERED_DB_ID/<your database id>/" worker/wrangler.toml > worker/wrangler.deploy.toml
-npx wrangler d1 migrations apply layered-db --remote --config worker/wrangler.deploy.toml
-rm worker/wrangler.deploy.toml
+sed "s/LAYERED_DB_ID/<your database id>/" services/notifier/wrangler.toml > services/notifier/wrangler.deploy.toml
+npx wrangler d1 migrations apply layered-db --remote --config services/notifier/wrangler.deploy.toml
+rm services/notifier/wrangler.deploy.toml
 ```
 
-`worker/wrangler.deploy.toml` is in `.gitignore`, so it can't be committed by mistake. New migrations in `migrations/` are applied by CI on every deploy.
+`services/notifier/wrangler.deploy.toml` is in `.gitignore`, so it can't be committed by mistake. New migrations in `migrations/` are applied by CI on every deploy.
 
 ## 4. Bind the database to Pages
 
@@ -88,22 +88,22 @@ npx wrangler pages secret put RATE_LIMIT_SALT --project-name layered
 Set them on the Worker. The Worker doesn't need the salt.
 
 ```sh
-sed "s/LAYERED_DB_ID/<your database id>/" worker/wrangler.toml > worker/wrangler.deploy.toml
-npx wrangler secret put VAPID_PUBLIC_KEY --config worker/wrangler.deploy.toml
-npx wrangler secret put VAPID_PRIVATE_KEY --config worker/wrangler.deploy.toml
+sed "s/LAYERED_DB_ID/<your database id>/" services/notifier/wrangler.toml > services/notifier/wrangler.deploy.toml
+npx wrangler secret put VAPID_PUBLIC_KEY --config services/notifier/wrangler.deploy.toml
+npx wrangler secret put VAPID_PRIVATE_KEY --config services/notifier/wrangler.deploy.toml
 ```
 
-Keep `worker/wrangler.deploy.toml` for the next step.
+Keep `services/notifier/wrangler.deploy.toml` for the next step.
 
 The private key lives only in the Worker. The Pages project needs only the public key, which `/api/push/key` hands to browsers.
 
 ## 6. Point the Worker at your site and deploy it
 
-In `worker/wrangler.toml`, set `VAPID_SUBJECT` to your own site URL or a `mailto:` address. Push services use it to contact you about problems. Then deploy the Worker once and tidy up:
+In `services/notifier/wrangler.toml`, set `VAPID_SUBJECT` to your own site URL or a `mailto:` address. Push services use it to contact you about problems. Then deploy the Worker once and tidy up:
 
 ```sh
-npx wrangler deploy --config worker/wrangler.deploy.toml
-rm worker/wrangler.deploy.toml
+npx wrangler deploy --config services/notifier/wrangler.deploy.toml
+rm services/notifier/wrangler.deploy.toml
 ```
 
 The Worker has no public URL (`workers_dev = false`). Its only entry point is the cron trigger.

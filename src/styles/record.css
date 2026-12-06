@@ -68,7 +68,7 @@
 }
 
 .record-fill {
-  fill: var(--blue);
+  fill: var(--ink);
 }
 
 @media (forced-colors: active) {

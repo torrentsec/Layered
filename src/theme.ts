@@ -18,7 +18,7 @@ function apply(theme: Theme) {
     // Storage blocked: the theme still applies for this visit.
   }
   const dark = theme === 'dark' || (theme === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#141311' : '#f4f1ea');
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#121212' : '#f3f0ea');
 }
 
 export function initTheme(): void {

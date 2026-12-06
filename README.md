@@ -5,8 +5,8 @@ Layered turns your local forecast into what to wear, from the clothes you actual
 **Live:** https://layered-a9i.pages.dev
 
 <p align="center">
-  <img src="docs/images/today.png" width="260" alt="Today in London: feels 1°, Bundle up. Thermal base, thick jumper and a heavy coat, with your navy wool coat named in the list.">
-  <img src="docs/images/week.png" width="260" alt="Week: tomorrow's outfit, then each of the next 16 days with its verdict, rain chance and feels-like range.">
+  <img src="docs/images/today.png" width="260" alt="Today in London: Bundle up, with an outfit figure in a heavy coat, hat and gloves, then Feels -9° and the morning as two chips.">
+  <img src="docs/images/week.png" width="260" alt="Week: tomorrow's outfit, then each of the next 16 days with a small outfit figure, its verdict, a weather glyph and its feels-like range.">
   <img src="docs/images/wardrobe.png" width="260" alt="Wardrobe: 10 of 23 categories set, with quantities per thickness for each category.">
 </p>
 
@@ -50,7 +50,7 @@ Layered looks at the hours you'll be outside and takes the coldest *feels-like* 
 
 The band becomes a set of requirements: how much insulation, wind protection, rain protection, footwear, and layers you can take off later. Layered matches them to the clothes you've recorded, picking thicknesses that meet the target without overdoing it. Then come the extras: umbrella or waterproof, gloves, hat, scarf, sunglasses, sunscreen, reflective kit, and a warning when it's gusty.
 
-The engine is plain TypeScript in `src/engine`. It runs the same on your phone, in the tests and in the notification Worker. See [docs/architecture.md](docs/architecture.md) for how the pieces fit together.
+The engine is plain TypeScript in `src/engine`. It runs the same on your phone, in the tests and in the notification Worker. See [docs/architecture.md](docs/architecture.md) for how the pieces fit together, [services/README.md](services/README.md) for the server services, and [docs/design-language.md](docs/design-language.md) for the visual system.
 
 ## Privacy
 
@@ -86,9 +86,9 @@ cp .dev.vars.example .dev.vars        # add VAPID keys if you want /api/push/key
 npm run build
 
 # create the local tables once
-sed "s/LAYERED_DB_ID/layered-db/" worker/wrangler.toml > worker/wrangler.deploy.toml
-npx wrangler d1 migrations apply layered-db --local --config worker/wrangler.deploy.toml --persist-to .wrangler/state
-rm worker/wrangler.deploy.toml
+sed "s/LAYERED_DB_ID/layered-db/" services/notifier/wrangler.toml > services/notifier/wrangler.deploy.toml
+npx wrangler d1 migrations apply layered-db --local --config services/notifier/wrangler.deploy.toml --persist-to .wrangler/state
+rm services/notifier/wrangler.deploy.toml
 
 npx wrangler pages dev dist --d1 DB=layered-db
 ```
@@ -103,15 +103,15 @@ To run your own copy on Cloudflare's free plan, follow [docs/self-hosting.md](do
 
 ### Notifications
 
-Morning, evening and change-alert notifications come from the `layered-push` Worker in `worker/`. It runs every 15 minutes, reads subscriptions from D1 and sends Web Push messages signed with a VAPID key pair.
+Morning, evening and change-alert notifications come from the `layered-push` Worker in `services/notifier/`. It runs every 15 minutes, reads subscriptions from D1 and sends Web Push messages signed with a VAPID key pair.
 
 ### Rotating the VAPID keys
 
 1. Generate a new pair: `npx web-push generate-vapid-keys`. It prints a public key and a private key, both base64url.
 2. Set the Worker secrets, pasting each value at the prompt rather than on the command line:
    ```sh
-   npx wrangler secret put VAPID_PUBLIC_KEY --config worker/wrangler.toml
-   npx wrangler secret put VAPID_PRIVATE_KEY --config worker/wrangler.toml
+   npx wrangler secret put VAPID_PUBLIC_KEY --config services/notifier/wrangler.toml
+   npx wrangler secret put VAPID_PRIVATE_KEY --config services/notifier/wrangler.toml
    ```
 3. Set the same public key as `VAPID_PUBLIC_KEY` in the Pages project's production environment variables, then redeploy the site so `/api/push/key` serves it.
 4. Existing subscriptions are bound to the old public key, so push services reject them. Each device has to turn notifications off and on again to resubscribe with the new key.

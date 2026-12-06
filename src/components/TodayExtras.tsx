@@ -30,7 +30,7 @@ export function HeadsUps({ hours, units }: { hours: Hour[]; units: Units }) {
     <section aria-labelledby="headsups-title">
       <h2 class="group-title" id="headsups-title">Layered heads-ups</h2>
       {list.map((h) => (
-        <div class="card headsup" key={h.id} style={{ borderLeft: '6px solid var(--red)' }}>
+        <div class="card headsup" key={h.id} style={{ borderLeft: '4px solid var(--ink)' }}>
           <span aria-hidden="true" style={{ fontSize: '22px', lineHeight: 1 }}>{ICON[h.id]}</span>
           <div>
             <h3>{h.title}</h3>
@@ -71,7 +71,7 @@ export function AirChips({ lat, lon, date }: { lat: number; lon: number; date: s
   return (
     <ul class="chips" aria-label="Air quality and pollen">
       {chips.map((c) => (
-        <li class={`chip ${c.level === 'moderate' ? 'sun' : 'warn'}`} key={c.id}>
+        <li class={`chip ${c.level === 'moderate' ? 'info' : 'warn'}`} key={c.id}>
           <i aria-hidden="true" />
           {c.label}
         </li>

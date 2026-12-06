@@ -21,7 +21,7 @@ const day: PosterData = {
     { kind: 'footwear', label: 'Closed shoes' },
   ],
   feels: 4,
-  rain: 70,
+  outfit: { top: 'longsleeve', mid: 'jumper', outer: 'coat', legs: 'trousers', feet: 'shoes', extras: ['umbrella'] },
 };
 
 describe('wrapText', () => {

@@ -18,7 +18,8 @@
 }
 
 .clothes-line[data-tone='cold'] {
-  border-left-color: var(--red);
+  border-left-color: var(--blue);
+  border-left-width: 8px;
 }
 
 .clothes-sub {

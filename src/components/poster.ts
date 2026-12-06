@@ -2,7 +2,10 @@
 // Copyright (c) 2026 torrentsec
 
 import type { LayerAdvice } from '../engine/types';
-import { tempColor } from './colors';
+import { tempColor } from '../design/scale';
+import { garmentGlyph, type OutfitModel, type PictogramData, type Role } from '../design/pictograms';
+import { figure } from '../design/pictograms/glyphs';
+import { garmentFor } from '../presenters/outfit';
 
 export const POSTER_W = 1080;
 export const POSTER_H = 1350;
@@ -10,7 +13,10 @@ const M = 72;
 
 // The poster is a printed object, so it keeps the paper palette whatever the
 // app theme is.
-export const PAPER = { paper: '#f4f1ea', ink: '#111111', muted: '#5c5850', red: '#e2332a', yellow: '#f3bf1a', blue: '#1e4fa0' };
+// Values are the light-theme semantic tokens (src/design/tokens.css).
+export const PAPER = { paper: '#f3f0ea', ink: '#111111', muted: '#6b6862', cold: '#3b5ba5', warm: '#d14836', wet: '#e8c04a', wetMark: '#9a7800' };
+
+const ROLE_COLOR: Record<Role, string> = { ink: PAPER.ink, knock: PAPER.paper, muted: PAPER.muted, cold: PAPER.cold, warm: PAPER.warm, wet: PAPER.wet };
 
 const DISPLAY = "'Jost', system-ui, sans-serif";
 const BODY = "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif";
@@ -28,10 +34,10 @@ export interface PosterData {
   feelsLabel: string;
   verdict: string;
   layers: { kind: MarkKind; label: string }[];
-  /** °C, for the circle colour. */
+  /** °C, for the temperature key beside the figure. */
   feels: number;
-  /** 0–100, tilts the square and triangle like the Today hero. */
-  rain: number;
+  /** The outfit figure, the same one Today draws. */
+  outfit: OutfitModel;
 }
 
 export interface TextOp {
@@ -45,6 +51,7 @@ export interface TextOp {
 
 export interface MarkOp {
   kind: MarkKind;
+  label?: string;
   x: number;
   y: number;
   size: number;
@@ -120,8 +127,9 @@ export function fitText(
   return { size, lines: clamp(wrapText(text, maxWidth, measure, f), maxLines, maxWidth, measure, f) };
 }
 
-// Hero coordinates (360×260 viewBox) scaled into the top of the poster.
+// The figure's 96 × 128 box, scaled into the top of the poster; the same vertical budget the old composition had.
 export const HERO = { scale: 2.6, x: M, y: 40 };
+const FIG_SCALE = (260 * HERO.scale) / 128;
 const FOOTER_RULE = 1250;
 const LEFT_W = 560;
 const RIGHT_X = 680;
@@ -166,7 +174,7 @@ export function layoutPoster(d: PosterData, measure: Measure): PosterLayout {
   const mark = Math.round(MARK * k);
   for (let i = 0; i < d.layers.length; i++) {
     const lines = rows[i];
-    marks.push({ kind: d.layers[i].kind, x: RIGHT_X, y: ry, size: mark });
+    marks.push({ kind: d.layers[i].kind, label: d.layers[i].label, x: RIGHT_X, y: ry, size: mark });
     // First line sits on the mark's centre line; the rest hang below it.
     add(lines, font(400, size, 'body'), size, 1.2, RIGHT_X + mark + 20, ry + mark / 2 + size * 0.36, PAPER.ink);
     const h = rowH(lines.length, size, mark);
@@ -184,93 +192,51 @@ export function posterFilename(date: string): string {
   return `layered-${date}.png`;
 }
 
-function drawMark(c: CanvasRenderingContext2D, m: MarkOp): void {
-  const s = m.size / 24;
+/** Draws pictogram data (the app's own paths) into a box on the canvas. */
+function drawPictogram(c: CanvasRenderingContext2D, data: PictogramData, x: number, y: number, w: number, h: number): void {
+  const [vx, vy, vw, vh] = data.viewBox.split(/\s+/).map(Number);
+  const k = Math.min(w / vw, h / vh);
   c.save();
-  c.translate(m.x, m.y);
-  c.scale(s, s);
-  c.beginPath();
-  switch (m.kind) {
-    case 'base':
-      c.fillStyle = PAPER.yellow;
-      c.arc(12, 12, 10, 0, Math.PI * 2);
-      break;
-    case 'mid':
-      c.fillStyle = PAPER.red;
-      c.rect(3, 3, 18, 18);
-      break;
-    case 'outer':
-      c.fillStyle = PAPER.blue;
-      c.moveTo(12, 2);
-      c.lineTo(22.5, 21);
-      c.lineTo(1.5, 21);
-      break;
-    case 'accessory':
-      c.fillStyle = PAPER.ink;
-      c.moveTo(3, 21);
-      c.lineTo(3, 3);
-      c.arc(3, 21, 18, -Math.PI / 2, 0);
-      break;
-    case 'bottoms':
-      c.fillStyle = PAPER.ink;
-      c.rect(5, 3, 6, 18);
-      c.rect(13, 3, 6, 18);
-      break;
-    case 'footwear':
-      c.fillStyle = PAPER.ink;
-      c.arc(12, 18, 10, Math.PI, 0);
-      break;
+  c.translate(x + (w - vw * k) / 2, y + (h - vh * k) / 2);
+  c.scale(k, k);
+  c.translate(-vx, -vy);
+  for (const p of data.prims) {
+    const path = new Path2D(p.d);
+    if (p.fill) {
+      c.fillStyle = ROLE_COLOR[p.fill];
+      c.fill(path);
+    }
+    if (p.stroke) {
+      c.strokeStyle = p.stroke === 'wet' ? PAPER.wetMark : ROLE_COLOR[p.stroke];
+      c.lineWidth = p.width ?? 2;
+      c.lineCap = 'square';
+      c.lineJoin = 'miter';
+      c.setLineDash(p.dash ? p.dash.split(' ').map(Number) : []);
+      c.stroke(path);
+    }
   }
-  c.closePath();
-  c.fill();
   c.restore();
 }
 
-/** The Today hero, redrawn in canvas space with the paper palette. */
-function drawHero(c: CanvasRenderingContext2D, feels: number, rain: number): void {
-  const tilt = Math.round((rain / 100) * 12);
-  c.save();
-  c.translate(HERO.x, HERO.y);
-  c.scale(HERO.scale, HERO.scale);
+function drawMark(c: CanvasRenderingContext2D, m: MarkOp): void {
+  drawPictogram(c, garmentGlyph(garmentFor(m.kind, undefined, m.label)), m.x, m.y, m.size, m.size);
+}
+
+/** The outfit figure, with a temperature key: the one place colour carries the day's warmth. */
+function drawHero(c: CanvasRenderingContext2D, d: PosterData): void {
+  const h = 128 * FIG_SCALE;
+  const w = 96 * FIG_SCALE;
+  drawPictogram(c, figure(d.outfit), (POSTER_W - w) / 2, HERO.y, w, h);
+  c.fillStyle = tempColor(d.feels);
+  c.fillRect(M, HERO.y + h - 120, 24, 120);
   c.fillStyle = PAPER.ink;
-  c.beginPath();
-  c.moveTo(0, 260);
-  c.lineTo(0, 140);
-  c.arc(0, 260, 120, -Math.PI / 2, 0);
-  c.closePath();
-  c.fill();
-
-  c.save();
-  c.translate(272, 74);
-  c.rotate((tilt * Math.PI) / 180);
-  c.fillStyle = PAPER.red;
-  c.fillRect(-46, -46, 92, 92);
-  c.restore();
-
-  c.fillStyle = tempColor(feels);
-  c.beginPath();
-  c.arc(168, 128, 92, 0, Math.PI * 2);
-  c.fill();
-
-  c.fillStyle = PAPER.blue;
-  c.beginPath();
-  c.moveTo(300 - tilt, 150);
-  c.lineTo(346, 246);
-  c.lineTo(254, 246);
-  c.closePath();
-  c.fill();
-
-  c.fillStyle = PAPER.ink;
-  c.fillRect(24, 226, 312, 4);
-  c.fillStyle = PAPER.yellow;
-  c.fillRect(40, 36, 6, 64);
-  c.restore();
+  c.fillRect(M, HERO.y + h + 16, POSTER_W - 2 * M, 4);
 }
 
 export function drawPoster(c: CanvasRenderingContext2D, d: PosterData): void {
   c.fillStyle = PAPER.paper;
   c.fillRect(0, 0, POSTER_W, POSTER_H);
-  drawHero(c, d.feels, d.rain);
+  drawHero(c, d);
 
   const layout = layoutPoster(d, (t, f) => {
     c.font = f;
@@ -286,11 +252,6 @@ export function drawPoster(c: CanvasRenderingContext2D, d: PosterData): void {
 
   c.fillStyle = PAPER.ink;
   c.fillRect(M, FOOTER_RULE, POSTER_W - M * 2, 3);
-  // The app's three primaries as a signature beside the wordmark.
-  const fy = FOOTER_RULE + 34;
-  drawMark(c, { kind: 'base', x: POSTER_W - M - 132, y: fy, size: 36 });
-  drawMark(c, { kind: 'mid', x: POSTER_W - M - 84, y: fy, size: 36 });
-  drawMark(c, { kind: 'outer', x: POSTER_W - M - 36, y: fy, size: 36 });
 }
 
 /** Jost may not be loaded yet if Today rendered before the stylesheet's fonts arrived. */

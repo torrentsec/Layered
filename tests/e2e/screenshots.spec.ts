@@ -16,7 +16,7 @@ test.describe('README screenshots @screenshots', () => {
 
   test('Today', async ({ page }) => {
     await page.goto('/#/today');
-    await expect(page.locator('.readout .feels')).toHaveText(/^Dress for/);
+    await expect(page.locator('.answer .feels')).toHaveText(/^Feels -?\d+°$/);
     await page.screenshot({ path: out('today'), animations: 'disabled' });
   });
 

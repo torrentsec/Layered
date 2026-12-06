@@ -2,6 +2,20 @@
 
 All notable changes are listed here, grouped by release (one release per Sprint from 0.3.0). The format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased]
+
+### Changed
+- New design language (design brief, Dec 2026): Today leads with the verdict and an outfit pictogram, then one line on why ("Feels 1° — strong wind"), then your day as chips. Feels-like is the headline number; the air temperature is secondary.
+- Pictograms replace the abstract composition everywhere: the outfit figure, weather glyphs, garment icons and tab icons share one 24-unit grid. The share poster and app icon draw the same figure.
+- Colour now only carries meaning: blue is cold, red is warm or sun, yellow is wet. Links, buttons and errors are ink.
+- Week shows each day's outfit and flags only the days that need something today doesn't.
+- The tab bar floats and shrinks to its icons while you scroll.
+- The hourly strip is a feels-like line with rain bars.
+- Server code is split into services (`services/forecast`, `sync`, `push`, `notifier`), each owning its own tables; Pages Functions are a thin gateway.
+
+### Removed
+- The hidden seven-tap toast on the old hero circle.
+
 ## [1.0.0] — Sprint 3
 
 The first public release.

@@ -12,22 +12,35 @@ test('first run: pick a place, skip the rest, and Today gives a verdict', async 
   await page.getByRole('button', { name: 'Skip setup' }).click();
 
   await expect(page.getByRole('navigation', { name: 'Sections' })).toBeVisible();
-  // Science is the default: the hero is the real temperature, with how it feels (UTCI) beneath,
-  // and "Why this?" opens with that same feels-like number.
-  await expect(page.locator('.readout .feels')).toHaveText(/^Actual -?\d+°$/);
-  await expect(page.locator('.readout .feels-label')).toContainText(/Air -?\d+° to -?\d+°/);
+  // Answer first: the verdict is the page's heading, then the outfit figure, then the reason.
+  // Feels-like leads (the science engine's UTCI), the air temperature is secondary, and
+  // "Why this?" opens with that same feels-like number.
+  const verdict = page.getByRole('heading', { level: 1 });
+  await expect(verdict).toHaveText(/\w/);
+  await expect(page.locator('.answer .feels')).toHaveText(/^Feels -?\d+°$/);
+  await expect(page.locator('.answer .answer-sub')).toContainText(/Air -?\d+°/);
   await expect(page.locator('main')).toContainText(/coat|jacket|jumper/i);
-  const note = page.locator('.readout .feels-note');
-  await expect(note).toHaveText(/^Feels -?\d+°( in the (wind|sun))?$/);
-  const feels = (await note.textContent())!.match(/-?\d+°/)![0];
-  await page.getByRole('button', { name: 'Why this?' }).click();
+  const figure = page.getByRole('button', { name: /^Outfit: .+Why this\?$/ });
+  await expect(figure).toBeVisible();
+  const feels = (await page.locator('.answer .feels').textContent())!.match(/-?\d+°/)![0];
+  await figure.click();
   await expect(page.locator('.why-lead')).toContainText(`it will feel like ${feels}`);
 });
 
-test('simple bands keep the dress-for number on the hero', async ({ page }) => {
+test('the verdict, figure, reason and day strip fit above the fold', async ({ page }) => {
+  await seed(page, RETURNING);
+  await page.goto('/');
+  const fold = page.viewportSize()!.height;
+  for (const sel of ['.answer .verdict', '.figure-btn', '.feels-line', '.day-strip']) {
+    const box = (await page.locator(sel).first().boundingBox())!;
+    expect(box.y + box.height, sel).toBeLessThanOrEqual(fold);
+  }
+});
+
+test('simple bands lead with feels-like too', async ({ page }) => {
   await seed(page, { ...RETURNING, settings: { placeId: 'p1', engine: 'bands' } });
   await page.goto('/');
-  await expect(page.locator('.readout .feels')).toHaveText(/^Dress for -?\d+°$/);
+  await expect(page.locator('.answer .feels')).toHaveText(/^Feels -?\d+°$/);
   await expect(page.locator('.hourly .a')).toHaveCount(0);
 });
 

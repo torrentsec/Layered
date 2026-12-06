@@ -158,7 +158,7 @@ function CategoryRow({ cat, entry, open, onToggle, onDetails }: { cat: Category;
   return (
     <li class="wd-cat" id={rowId(cat.id)}>
       <button type="button" class="row-item" aria-expanded={open} aria-controls={id} onClick={onToggle}>
-        <LayerMark kind={cat.group} />
+        <LayerMark kind={cat.group} category={cat.id} label={cat.name} />
         <span class="grow">
           {cat.name}
           {cat.description && <span class="sub">{cat.description}</span>}

@@ -1,0 +1,66 @@
+/* SPDX-License-Identifier: AGPL-3.0-or-later
+   Copyright (c) 2026 torrentsec */
+
+/*
+ * Layered design tokens. Semantic names first, so meaning survives a palette
+ * change (design brief, Dec 2026). Colour is a data channel:
+ *   cold  = feels-like below comfort      (never decoration or links)
+ *   warm  = warm, sun, UV                 (never errors)
+ *   wet   = rain, take an umbrella        (never highlights or buttons)
+ *   ink   = text, figure, structure
+ *   muted = secondary information, inactive
+ * Every colour cue also has a shape or text twin.
+ *
+ * Contrast (WCAG 2.2): ink on surface is 16:1 in both themes (AAA). muted
+ * clears 4.5:1 on surface and card. cold and the dark-theme primaries clear
+ * 4.5:1 as text; light-theme warm and wet are graphics-only, so they have
+ * text twins (warm-text) and a graphics twin with 3:1 (wet-mark).
+ */
+:root {
+  /* ---- colour ---- */
+  --color-surface: light-dark(#f3f0ea, #121212);
+  --color-card: light-dark(#fffdf8, #1e1d1b);
+  --color-card-2: light-dark(#e9e4da, #2a2825);
+  --color-ink: light-dark(#111111, #f3f0ea);
+  --color-muted: light-dark(#6b6862, #a39f97);
+  --color-line: light-dark(#d6d0c4, #34322e);
+  /* Edges that identify a control or its state: 3:1 (WCAG 1.4.11). */
+  --color-line-strong: light-dark(#8a8578, #6e6a62);
+  --color-cold: light-dark(#3b5ba5, #7c9be6);
+  --color-warm: light-dark(#d14836, #f07a66);
+  --color-warm-text: light-dark(#b23a2a, #f07a66);
+  --color-wet: light-dark(#e8c04a, #f2d27a);
+  --color-wet-mark: light-dark(#9a7800, #f2d27a);
+
+  /* ---- type: five steps only ---- */
+  --font-display: 'Jost', system-ui, sans-serif;
+  --font-body: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', system-ui, 'Segoe UI', Roboto, sans-serif;
+  --type-display: 600 64px/1 var(--font-display);
+  --type-title: 600 28px/1.15 var(--font-display);
+  --type-headline: 600 20px/1.25 var(--font-body);
+  --type-body: 400 17px/1.45 var(--font-body);
+  --type-caption: 400 13px/1.35 var(--font-body);
+
+  /* ---- space, shape ---- */
+  --space-unit: 4px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --margin: 20px;
+  --radius-card: 20px;
+  --radius-control: 12px;
+  /* Pictograms and charts are square-cornered: Bauhaus honesty. */
+  --radius-data: 0;
+  --target: 44px;
+
+  /* ---- motion ---- */
+  /* A critically damped spring, sampled; interruptible because it is a transition. */
+  --spring: linear(0, 0.016, 0.059, 0.124, 0.206, 0.299, 0.398, 0.498, 0.594, 0.683, 0.763, 0.831, 0.887, 0.931, 0.963, 0.985, 0.998, 1.005, 1.007, 1.006, 1.004, 1.002, 1);
+  --motion-standard: 300ms;
+  --motion-quick: 200ms;
+  --motion-slow: 350ms;
+}

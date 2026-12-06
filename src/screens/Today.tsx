@@ -3,58 +3,25 @@
 
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { ACTIVITIES, ACTIVITY_LABEL, EFFORTS, EFFORT_LABEL, scalesWithEffort } from '../engine/activity';
-import type { LegsAdvice } from '../engine/routines';
-import { localNow, type TimeFormatter } from '../engine/time';
+import { localNow } from '../engine/time';
 import type { Activity, Effort } from '../engine/types';
 import { longDate, timeFmt, weekday } from '../data/format';
-import { fmtTemp, type TempUnit } from '../data/units';
-import { feelsRange } from '../data/why-science';
 import { patchSettings, routines, settings } from '../data/store';
 import { currentPlace, forecastState, loadForecast } from '../state/forecast';
 import { DayView } from './DayView';
 import { AirChips, FeedbackCard, HeadsUps } from '../components/TodayExtras';
-import { planDay } from '../state/advice';
 import { outForAfter, type Swap } from '../state/out-for';
-import { ratings, inventory, comfort } from '../data/store';
-import { TitleBar } from '../components/TitleBar';
+import { planDay } from '../state/advice';
+import { comfort, inventory, ratings } from '../data/store';
+import type { Forecast } from '../data/forecast-types';
 import { PlaceSheet, placeLabel } from '../components/PlaceSheet';
 import { Segmented } from '../components/Segmented';
 import { Chevron } from '../components/Marks';
-import { toast } from '../components/Toast';
 import { haptic } from '../components/haptics';
 import { SharePoster } from '../components/SharePoster';
 
 const DURATIONS = [2, 5, 10].map((h) => ({ value: h, label: `${h} h` }));
-const SECRET_TAPS = 7;
 const EFFORT_OPTIONS = EFFORTS.map((e) => ({ value: e, label: EFFORT_LABEL[e] }));
-
-/** Today's routines and commute legs, each with its own reading (US-066). */
-function PlanLegs({ legs, fmt, unit }: { legs: LegsAdvice; fmt: TimeFormatter; unit: TempUnit }) {
-  return (
-    <>
-      <ul class="group" aria-label="Today’s plans" style={{ listStyle: 'none', padding: 0 }}>
-        {legs.legs.map(({ leg, advice, coldest }) => (
-          <li class="row-item plain" key={leg.id}>
-            <span class="grow">
-              {leg.label} · {fmt(leg.start ?? leg.hours[0].time)}
-              <span class="sub">
-                {advice.verdict} · {ACTIVITY_LABEL[leg.activity]}
-                {leg.effort && scalesWithEffort(leg.activity) ? `, ${EFFORT_LABEL[leg.effort].toLowerCase()}` : ''}
-                {coldest && legs.legs.length > 1 ? ' · coldest' : ''}
-              </span>
-            </span>
-            <span class="num">feels {fmtTemp(feelsRange(advice).min, unit)}</span>
-          </li>
-        ))}
-      </ul>
-      {legs.notes.length > 0 && (
-        <ul class="card" style={{ listStyle: 'none', paddingLeft: '16px' }} aria-label="Plan notes">
-          {legs.notes.map((n) => <li key={n}>{n}</li>)}
-        </ul>
-      )}
-    </>
-  );
-}
 
 export function Today() {
   const s = settings.value;
@@ -64,7 +31,6 @@ export function Today() {
   const [activity, setActivity] = useState<Activity>(s.activity);
   const [effort, setEffort] = useState<Effort>('steady');
   const [duration, setDuration] = useState(s.duration);
-  const taps = useRef({ n: 0, t: 0 });
   const swap = useRef<Swap | null>(null);
   const pickActivity = (a: Activity) => {
     const next = outForAfter(a, { duration, swap: swap.current });
@@ -81,16 +47,6 @@ export function Today() {
     void loadForecast();
   }, [place?.id, place?.lat, place?.lon]);
 
-  const onCircleTap = () => {
-    const now = Date.now();
-    taps.current = now - taps.current.t < 1500 ? { n: taps.current.n + 1, t: now } : { n: 1, t: now };
-    if (taps.current.n === SECRET_TAPS) {
-      taps.current.n = 0;
-      haptic(20);
-      toast('layered · torrentsec · ●■▲');
-    }
-  };
-
   const title = place ? placeLabel(place) : 'Layered';
   const f = st.forecast;
   const now = f ? localNow(f.utcOffsetSeconds) : '';
@@ -98,35 +54,31 @@ export function Today() {
   const fmt = timeFmt(s.units.clock);
   const commuteDay = s.commute.enabled && date && s.commute.days.includes(weekday(date));
   const dayEffort = scalesWithEffort(activity) ? effort : undefined;
-  const plan = f
-    ? planDay(f, date, { settings: s, ratings: ratings.value, inventory: inventory.value, comfort: comfort.value, activity, effort: dayEffort, duration, routines: routines.value })
-    : null;
 
   return (
     <>
-      <TitleBar
-        short={title}
-        action={place && f ? <SharePoster forecast={f} date={date} place={title} activity={activity} duration={duration} effort={dayEffort} /> : undefined}
-        title={
+      {/* A compact header: where and when, quietly. The answer below is the page's heading. */}
+      <header class="compact-head">
+        {/* Without an answer to lead with, the place is the page's heading. */}
+        {!f && <h1 class="visually-hidden large-title" tabIndex={-1}>{title}</h1>}
+        <div class="compact-row">
           <button type="button" class="place-btn" onClick={() => setPlacesOpen(true)} aria-label={`Place: ${title}. Change place`}>
             <span>{title}</span>
             <Chevron />
           </button>
-        }
-        subtitle={
-          f ? (
-            <>
-              {longDate(date)}
-              <br />
-              {(() => {
-                const at = fmt(localNow(f.utcOffsetSeconds, f.fetchedAt));
-                const via = f.source === 'met-norway' ? ' · via MET Norway' : '';
-                return st.stale ? <span class="stale">Offline · Last updated {at}{via}</span> : <span>Updated {at}{via}</span>;
-              })()}
-            </>
-          ) : undefined
-        }
-      />
+          {f && <span class="head-date">{longDate(date)}</span>}
+          <span class="grow" />
+          {place && f && <SharePoster forecast={f} date={date} place={title} activity={activity} duration={duration} effort={dayEffort} />}
+        </div>
+        {f && (() => {
+          const at = fmt(localNow(f.utcOffsetSeconds, f.fetchedAt));
+          const via = f.source === 'met-norway' ? ' · via MET Norway' : '';
+          // Quiet when fresh; only stale data earns attention, with a shape and words, not colour.
+          return st.stale
+            ? <p class="updated stale"><span class="stale-mark" aria-hidden="true">!</span>Offline · Last updated {at}{via}</p>
+            : <p class="updated">Updated {at}{via}</p>;
+        })()}
+      </header>
       <main>
         {!place && (
           <div class="empty">
@@ -151,18 +103,17 @@ export function Today() {
             effort={dayEffort}
             duration={duration}
             routines={routines.value}
-            onCircleTap={onCircleTap}
+            primary
             footer={
               <>
                 <AirChips lat={place.lat} lon={place.lon} date={date} />
                 <HeadsUps hours={f.hours.filter((h) => h.time.slice(0, 13) >= now.slice(0, 13)).slice(0, 24)} units={s.units} />
-                {plan ? <FeedbackCard now={now} advice={plan.advice} activity={activity} /> : null}
+                <TodayFeedback forecast={f} date={date} now={now} activity={activity} effort={dayEffort} duration={duration} />
               </>
             }
             controls={
               <section aria-label="Your plans" style={{ margin: '16px 0' }}>
-                {plan?.legs && <PlanLegs legs={plan.legs} fmt={fmt} unit={s.units.temp} />}
-                <h2 class="group-title" style={{ marginTop: plan?.legs ? undefined : 0 }}>Activity</h2>
+                <h2 class="group-title" style={{ marginTop: 0 }}>Activity</h2>
                 <div class="pick" role="group" aria-label="Activity">
                   {ACTIVITIES.map((a) => (
                     <button
@@ -222,4 +173,10 @@ export function Today() {
       <PlaceSheet open={placesOpen} onClose={() => setPlacesOpen(false)} />
     </>
   );
+}
+
+/** The evening rating card, planned with the same inputs as the screen above it. */
+function TodayFeedback({ forecast, date, now, activity, effort, duration }: { forecast: Forecast; date: string; now: string; activity: Activity; effort?: Effort; duration: number }) {
+  const plan = planDay(forecast, date, { settings: settings.value, ratings: ratings.value, inventory: inventory.value, comfort: comfort.value, activity, effort, duration, routines: routines.value });
+  return plan ? <FeedbackCard now={now} advice={plan.advice} activity={activity} /> : null;
 }

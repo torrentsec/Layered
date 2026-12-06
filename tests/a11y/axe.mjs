@@ -46,7 +46,7 @@ const CASES = [
     },
   },
   { name: 'today', hash: '#/today' },
-  { name: 'today why-this', hash: '#/today', act: (p) => p.getByRole('button', { name: 'Why this?' }).click() },
+  { name: 'today why-this', hash: '#/today', act: (p) => p.getByRole('button', { name: 'Why this?', exact: true }).click() },
   { name: 'today place sheet', hash: '#/today', act: (p) => p.getByRole('button', { name: /Change place/ }).click() },
   { name: 'week', hash: '#/week' },
   { name: 'week day swiper', hash: '#/week/2026-11-27' },
@@ -69,7 +69,7 @@ const CASES = [
     name: 'toast',
     hash: '#/today',
     act: async (p) => {
-      for (let i = 0; i < 7; i++) await p.locator('.hero .temp-circle').click();
+      await p.getByRole('button', { name: 'Share today as a poster' }).click();
     },
   },
 ];
@@ -79,11 +79,11 @@ const EXPECT = {
   'onboarding step 1': '#ob-h',
   'onboarding step 2': '#ob-h',
   'onboarding step 3': '#ob-h',
-  today: '.readout',
+  today: '.answer .feels-line',
   'today why-this': 'dialog[open] .why',
   'today place sheet': 'dialog[open]',
   week: 'a.day-row',
-  'week day swiper': '.swiper .readout',
+  'week day swiper': '.swiper .answer',
   'trip list empty': '.empty',
   'trip editor': 'dialog[open]',
   'trip list': 'a[href="#/trip/t1"]',

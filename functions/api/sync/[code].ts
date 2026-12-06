@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (c) 2026 torrentsec
 
-import { handleSync } from '../../_lib/sync';
+import { handleSync } from '../../../services/sync';
 
 interface Env {
   DB?: D1Database;

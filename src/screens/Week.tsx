@@ -11,9 +11,10 @@ import { currentPlace, forecastState, loadForecast } from '../state/forecast';
 import { planDay } from '../state/advice';
 import { go, href, route } from '../router';
 import { DayView } from './DayView';
-import { outerText } from '../data/advice-text';
 import { TitleBar } from '../components/TitleBar';
-import { MiniMark } from '../components/Marks';
+import { MiniFigure, WeatherMark, weatherOf } from '../components/Marks';
+import { WEATHER_WORD } from '../design/pictograms';
+import { weekFlag } from '../presenters/week';
 import { placeLabel } from '../components/PlaceSheet';
 
 export function Week() {
@@ -44,6 +45,7 @@ export function Week() {
   const s = settings.value;
   const u = s.units;
   const tomorrow = days[1];
+  const todayPlan = planDay(f, today, { settings: s, ratings: ratings.value, inventory: inventory.value, comfort: comfort.value });
 
   return (
     <>
@@ -55,16 +57,21 @@ export function Week() {
           {days.map((d) => {
             const plan = planDay(f, d.date, { settings: s, ratings: ratings.value, inventory: inventory.value, comfort: comfort.value });
             const marker = CERTAINTY_LABEL[certaintyFor(daysBetween(today, d.date), plan?.advice.hours ?? [])];
+            const flag = plan && todayPlan ? weekFlag(todayPlan.advice, plan.advice) : undefined;
+            const wx = weatherOf(plan?.advice.hours ?? []);
             return (
               <li key={d.date}>
-                <a class="row-item day-row" href={href('week', d.date)} style={{ color: 'inherit', textDecoration: 'none' }}>
-                  <MiniMark feels={plan?.advice.effective ?? d.feelsMin} rain={d.precipProbMax} />
+                <a class={flag ? 'row-item day-row flagged' : 'row-item day-row'} href={href('week', d.date)}>
+                  {plan ? <MiniFigure advice={plan.advice} /> : <span class="mini-figure" />}
                   <span class="grow">
                     <strong>{dayLabel(d.date, today)}</strong>
-                    <span class="sub">{plan ? [plan.advice.verdict, outerText(plan.advice.layers)].filter(Boolean).join(' · ') : '—'}{d.precipProbMax >= 30 ? ` · ${Math.round(d.precipProbMax)}% rain` : ''}
+                    <span class="sub">
+                      {plan ? plan.advice.verdict : '—'}
                       {marker && <> · <span class="certainty">{marker}</span></>}
                     </span>
+                    {flag && <span class="day-flag">{flag}</span>}
                   </span>
+                  <WeatherMark kind={wx.kind} strength={wx.strength} label={WEATHER_WORD[wx.kind]} size={22} />
                   <span class="range num">
                     <span class="visually-hidden">Feels </span>
                     {fmtTemp(d.feelsMin, u.temp)} <span style={{ color: 'var(--ink-2)' }} aria-hidden="true">/</span>
@@ -88,12 +95,13 @@ function TomorrowCard({ date }: { date: string }) {
   const layers = plan.advice.layers.filter((l) => !l.optional).map((l) => (l.nickname ? `Your ${l.nickname}` : l.label));
   const extras = plan.advice.extras.filter((e) => e.tone === 'rain' || e.tone === 'cold').map((e) => e.label.toLowerCase());
   return (
-    <a class="card" href={href('week', date)} style={{ display: 'block', color: 'inherit', textDecoration: 'none', borderLeft: '6px solid var(--yellow)' }}>
-      <span class="small-print">Tomorrow</span>
-      <h2 style={{ fontSize: '22px', margin: '2px 0' }}>{plan.advice.verdict}</h2>
-      <p style={{ margin: 0, color: 'var(--ink-2)' }}>
-        {[layers.join(', '), extras.join(', ')].filter(Boolean).join(' · ')}
-      </p>
+    <a class="card tomorrow" href={href('week', date)}>
+      <MiniFigure advice={plan.advice} />
+      <span>
+        <span class="small-print">Tomorrow</span>
+        <h2 class="tomorrow-verdict">{plan.advice.verdict}</h2>
+        <p class="tomorrow-sub">{[layers.join(', '), extras.join(', ')].filter(Boolean).join(' · ')}</p>
+      </span>
     </a>
   );
 }

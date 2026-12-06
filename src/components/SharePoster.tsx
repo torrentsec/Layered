@@ -10,6 +10,8 @@ import { layerText } from '../data/advice-text';
 import type { Activity, Effort } from '../engine/types';
 import { planDay } from '../state/advice';
 import { haptic } from './haptics';
+import { feelsRange } from '../data/why-science';
+import { outfitModel } from '../presenters/outfit';
 import { loadPosterFonts, posterFilename, renderPoster, type PosterData } from './poster';
 import { toast } from './Toast';
 
@@ -55,14 +57,14 @@ export function SharePoster({ forecast, date, place, activity, duration, effort 
     const data: PosterData = {
       place,
       dateLabel: longDate(date),
-      feelsLabel: `Feels ${fmtTemp(a.minFeels, s.units.temp)} / ${fmtTemp(a.maxFeels, s.units.temp)}`,
+      feelsLabel: `Feels ${fmtTemp(feelsRange(a).min, s.units.temp)} to ${fmtTemp(feelsRange(a).max, s.units.temp)}`,
       verdict: a.verdict,
       layers: a.layers.map((l) => ({
         kind: l.kind,
         label: `${layerText(l).title}${l.optional ? ', optional' : ''}`,
       })),
-      feels: a.effective,
-      rain: Math.max(0, ...a.hours.map((h) => h.precipProb)),
+      feels: feelsRange(a).min,
+      outfit: outfitModel(a),
     };
     const name = posterFilename(date);
     setBusy(true);

@@ -72,7 +72,7 @@ Each screen passes the axe run with no serious or critical violations, in both t
 
 - **Keyboard:** the hourly and trip strips are focusable scroll regions, with the ring drawn inside as they run to the screen edge.
 - **Focus:** after a navigation removes the focused control, focus goes to the new screen's heading (`RouteFocus`). Off-screen days in the swiper are `inert`. `scroll-padding-top` now clears the sticky bar plus the focus ring.
-- **Names:** "Dress for" and the Week feels range use visually hidden text rather than `aria-label` on generic elements. The hero poster is decorative (`aria-hidden`); the readout under it gives the same in the user's units.
+- **Names:** "Dress for" and the Week feels range use visually hidden text rather than `aria-label` on generic elements. The outfit figure is a button whose name is the full outfit ("Outfit: base layer, jumper, warm coat, gloves. Why this?"); the verdict is Today's `h1`, so it is read first.
 - **Landmarks and titles:** the day swiper and Week's empty state are `main`. The document title follows the section ("Week · Layered").
 - **Contrast:** new `--line-strong` token for input edges and the selected segment; darker Delete button; place-name fields get an underline.
 - **Not by colour alone:** the current tab is bold with a rule above it.
@@ -85,6 +85,5 @@ Each screen passes the axe run with no serious or critical violations, in both t
 - **Text size settings:** type is set in `px`, so the browser's text size setting and iOS Dynamic Type don't enlarge it. Browser zoom to 200% works and reflows. Moving to `rem` is a larger change than this audit.
 - **Reduced motion** uses one global rule that shortens every animation and transition, rather than opting in to motion rule by rule. It works, but new animations should still use `@media (prefers-reduced-motion: no-preference)`.
 - **Screen readers:** checked through the accessibility tree and axe in Chromium. Not yet tried with VoiceOver on iOS or TalkBack on a device.
-- **Hidden extra:** the seven-tap circle on the hero is pointer-only. It changes nothing.
 - **Coverage:** the axe run uses an empty history, so the Your record chart and table and the What Layered has learned list are scanned only in their empty state. A case with seeded history would cover them.
 - **CI:** `test:a11y` isn't in CI yet. The CI owner can add `npm run build && npm run test:a11y` after `npx playwright install chromium`.

@@ -17,9 +17,9 @@ import { timeFmt } from '../data/format';
 import { buildSubscribeRequest } from '../data/push';
 import { DEFAULT_SETTINGS, type Routine, type Settings } from '../data/store';
 import { planDay } from './advice';
-import { toB64url } from '../../functions/_lib/b64';
-import { parseSubscribe } from '../../functions/_lib/push-validate';
-import { bodyFor, planFor } from '../../worker/src/plan';
+import { toB64url } from '../../services/shared/b64';
+import { parseSubscribe } from '../../services/push/validate';
+import { bodyFor, planFor } from '../../services/notifier/src/plan';
 
 const b64url = (bytes: number[]) => toB64url(new Uint8Array(bytes));
 const SUB = { endpoint: 'https://fcm.googleapis.com/fcm/send/agree', keys: { p256dh: b64url([4, ...Array(64).fill(7)]), auth: b64url(Array(16).fill(3)) } };

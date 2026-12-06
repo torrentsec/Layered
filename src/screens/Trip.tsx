@@ -14,7 +14,7 @@ import { go, href, route } from '../router';
 import { TitleBar } from '../components/TitleBar';
 import { Sheet } from '../components/Sheet';
 import { PlaceSearch } from '../components/PlaceSheet';
-import { LayerMark, MiniMark } from '../components/Marks';
+import { LayerMark, MiniFigure, TabMark } from '../components/Marks';
 import { toast } from '../components/Toast';
 import { haptic } from '../components/haptics';
 
@@ -64,7 +64,7 @@ export function Trip() {
                 {[...trips.value].sort((a, b) => (orderedStops(a.stops)[0]?.start ?? '').localeCompare(orderedStops(b.stops)[0]?.start ?? '')).map((t) => (
                   <li key={t.id}>
                     <a class="row-item" href={href('trip', t.id)} style={{ color: 'inherit', textDecoration: 'none' }}>
-                      <LayerMark kind="outer" />
+                      <span class="mark"><TabMark kind="trip" active={false} /></span>
                       <span class="grow">
                         <strong>{t.name || orderedStops(t.stops).map((s) => s.place.name).join(' → ') || 'Untitled trip'}</strong>
                         <span class="sub">{tripRange(t)}</span>
@@ -240,8 +240,8 @@ function TripDetail({ trip, onEdit }: { trip: TripT; onEdit: () => void }) {
                         <span class="meta">{dayLabel(d.date, todayIso())}</span>
                         {d.advice ? (
                           <>
-                            <MiniMark feels={d.advice.effective} rain={Math.max(0, ...d.advice.hours.map((h) => h.precipProb))} />
-                            <span class="t num">{fmtTemp(d.advice.minFeels, u.temp)}</span>
+                            <MiniFigure advice={d.advice} />
+                            <span class="t num"><span class="visually-hidden">feels </span>{fmtTemp(d.advice.minFeels, u.temp)}</span>
                             <span class="small-print" style={{ textAlign: 'center', lineHeight: 1.2 }}>{d.advice.verdict}</span>
                             {d.source === 'typical' && <span class="visually-hidden">typical weather</span>}
                           </>
@@ -269,7 +269,7 @@ function TripDetail({ trip, onEdit }: { trip: TripT; onEdit: () => void }) {
                 {plan.packing.map((i) => (
                   <li key={i.id}>
                     <label class="row-item">
-                      <LayerMark kind={i.kind} />
+                      <LayerMark kind={i.kind} label={i.label} />
                       <span class="grow" style={trip.checked[i.id] ? { textDecoration: 'line-through', color: 'var(--ink-2)' } : undefined}>
                         {i.label}
                       </span>

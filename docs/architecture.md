@@ -28,7 +28,7 @@ Layered is a static web app with three small server pieces. Almost everything ha
    ┌──────────────────────┐   ┌───────────────────────────────────────┐
    │ Open-Meteo           │   │ Cloudflare Pages                       │
    │ (CC BY 4.0)          │   │  static files from dist/               │
-   └──────────────────────┘   │  Pages Functions (functions/api):      │
+   └──────────────────────┘   │  Pages Functions (functions/api)       │
                 ▲             │   /api/forecast ──► MET Norway ────────┼──► api.met.no
                 │             │   /api/sync/:code ─┐                   │     (CC BY 4.0)
                 │             │   /api/push/*  ────┤                   │
@@ -43,7 +43,7 @@ Layered is a static web app with three small server pieces. Almost everything ha
                 │                                 │ reads due rows,
                 │                                 │ marks what it sent
                 │             ┌───────────────────┴──────────────┐
-                └─────────────┤ layered-push Worker (worker/)    │
+                └─────────────┤ layered-push Worker              │
           (MET Norway if      │ cron */15, runs src/engine       │──► Web Push services
            Open-Meteo fails)  │ signs with VAPID                 │    (FCM, Mozilla, Apple)
                               └──────────────────────────────────┘
@@ -56,10 +56,14 @@ Layered is a static web app with three small server pieces. Almost everything ha
 | `src/engine` | The advice engine. Pure functions from forecast hours, settings, comfort profile and wardrobe to an `Advice`. No DOM, no I/O. |
 | `src/data` | Persistence (`store.ts`, versioned `layered:v1:*` keys in `localStorage`), weather clients (`openmeteo.ts`, `metno.ts`, `cache.ts`), sync and push clients, formatting. |
 | `src/state` | Signals that join data to the engine: the current place, the forecast state and the day's advice. |
+| `src/presenters` | Pure view models: advice → outfit figure, the feels line, the day strip, Week's flags. No DOM, unit-tested. |
+| `src/design` | The design system: semantic tokens (`tokens.css`), the temperature scale, and the pictograms (outfit figure, weather glyphs, garment and tab icons) as path data with colour *roles*. See [design-language.md](design-language.md). |
+| `src/shell` | The app frame: the tab registry and the floating tab bar. |
 | `src/screens`, `src/components` | Preact views. Each feature imports its own stylesheet from `src/styles`. |
 | `src/sw.ts` | The service worker, built with Workbox in inject-manifest mode. |
-| `functions/api` | Pages Functions. Thin handlers; the logic and its tests are in `functions/_lib`. |
-| `worker/` | The `layered-push` Worker. Its only entry point is the cron trigger. |
+| `services/` | The server side as small services (`forecast`, `sync`, `push`, `notifier`) plus a `shared` kernel. Each owns its tables and exposes one `index.ts`. See [services/README.md](../services/README.md). |
+| `functions/api` | Pages Functions: a thin gateway that only hands a request to a service. |
+| `services/notifier/` | The `layered-push` Worker. Its only entry point is the cron trigger. |
 | `migrations/` | D1 schema, shared by the Pages project and the Worker. |
 | `tests/e2e` | Playwright smoke test against the built app, with every network call mocked. |
 
@@ -75,7 +79,7 @@ Layered is a static web app with three small server pieces. Almost everything ha
 
 1. In Settings → Notifications the app gets a VAPID public key from `/api/push/key`, asks the browser for a push subscription, and posts it to `/api/push/subscribe` with what the Worker needs to run the engine (`SubscribeRequest` in `src/data/push-api.ts`).
 2. The Pages Function validates the request (known push hosts only, size cap, rate limit) and upserts a row in `push_subscriptions`. The app keeps only the random id it gets back.
-3. Every 15 minutes the `layered-push` Worker reads the subscriptions, works out which are due in each person's own time zone (`worker/src/schedule.ts`), fetches one forecast per place, runs the engine and sends a Web Push message signed with the VAPID private key. The `last_*` columns stop the same push going out twice. A change alert goes out at most once a day, and only when the advice has changed materially since the morning.
+3. Every 15 minutes the `layered-push` Worker reads the subscriptions, works out which are due in each person's own time zone (`services/notifier/src/schedule.ts`), fetches one forecast per place, runs the engine and sends a Web Push message signed with the VAPID private key. The `last_*` columns stop the same push going out twice. A change alert goes out at most once a day, and only when the advice has changed materially since the morning.
 4. The service worker shows the notification and opens the app when you tap it.
 5. Turning notifications off, or Delete my data, calls `DELETE /api/push/:id`. A push service that answers 404 or 410 also removes the row.
 

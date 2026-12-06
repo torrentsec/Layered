@@ -16,7 +16,7 @@ coverage/
 CLAUDE.md
 .claude/
 .mcp.json
-worker/wrangler.deploy.toml
+services/notifier/wrangler.deploy.toml
 
 # end-to-end test output
 test-results/

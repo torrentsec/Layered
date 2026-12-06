@@ -12,13 +12,16 @@ import type { Units } from '../data/units';
 import { fmtDressFor, fmtTemp, localiseTemp, localiseWind } from '../data/units';
 import { timeFmt } from '../data/format';
 import { choiceOptions, fromWardrobe, genericName, layerText, needsRows } from '../data/advice-text';
-import { CLO_NOTE, feelsRange, scienceDetail, scienceLead, type WhyRow } from '../data/why-science';
+import { CLO_NOTE, scienceDetail, scienceLead, type WhyRow } from '../data/why-science';
 import type { ScienceWhy } from '../engine/science/why';
 import { MARGIN_CLOSE_NOTE, MARGIN_INTRO, MARGIN_TITLE, type MarginText } from '../data/margin-text';
 import { href } from '../router';
-import { LayerMark } from './Marks';
+import { LayerMark, WeatherMark } from './Marks';
+import { Pictogram, garmentGlyph, type GarmentKind } from '../design/pictograms';
+import type { ExtraId } from '../engine/types';
 import { Segmented } from './Segmented';
-import { tempColor } from './colors';
+import { tempColor } from '../design/scale';
+import { weatherKindFor } from '../design/pictograms';
 
 function LayerRows({ layers }: { layers: LayerAdvice[] }) {
   return (
@@ -27,7 +30,7 @@ function LayerRows({ layers }: { layers: LayerAdvice[] }) {
         const t = layerText(l);
         return (
           <li class="row-item" key={l.kind + l.label}>
-            <LayerMark kind={l.kind} />
+            <LayerMark kind={l.kind} category={l.category} label={l.label} />
             <span class="grow">
               {t.title}
               {t.sub && <span class="sub">{t.sub}</span>}
@@ -68,13 +71,31 @@ export function Limitations({ advice }: { advice: Advice }) {
   );
 }
 
+const EXTRA_GARMENT: Partial<Record<ExtraId, GarmentKind>> = {
+  umbrella: 'umbrella',
+  gloves: 'gloves',
+  hat: 'hat',
+  scarf: 'scarf',
+  boots: 'boots',
+};
+
+/** Each extra carries its own pictogram; colour follows meaning (wet, cold, sun), never decoration. */
+function ExtraGlyph({ id }: { id: ExtraId }) {
+  const g = EXTRA_GARMENT[id];
+  if (g) return <Pictogram class="chip-glyph" data={garmentGlyph(g)} />;
+  if (id === 'waterproof' || id === 'hood') return <WeatherMark kind="rain" size={18} />;
+  if (id === 'sunglasses' || id === 'sunscreen') return <WeatherMark kind="sun" size={18} />;
+  if (id === 'gusts') return <WeatherMark kind="wind" strength={3} size={18} />;
+  return <i aria-hidden="true" />;
+}
+
 export function ExtraChips({ advice, units }: { advice: Advice; units: Units }) {
   if (!advice.extras.length) return null;
   return (
     <ul class="chips" aria-label="Also bring">
       {advice.extras.map((e) => (
         <li class={`chip ${e.tone}`} key={e.id}>
-          <i aria-hidden="true" />
+          <ExtraGlyph id={e.id} />
           {localiseWind(e.label, units.wind)}
         </li>
       ))}
@@ -82,42 +103,44 @@ export function ExtraChips({ advice, units }: { advice: Advice; units: Units }) 
   );
 }
 
-export function FeelsActual({ advice, units, context }: { advice: Advice; units: Units; context: string }) {
-  const t = (c: number) => fmtTemp(c, units.temp);
-  const actual = actualRange(advice.hours);
-  const feels = feelsRange(advice);
-  return (
-    <div class="feels-label">
-      <span class="nowrap">Feels {t(feels.min)} to {t(feels.max)}</span>
-      {actual && (
-        <>
-          {' · '}
-          <span class="nowrap">actual {t(actual.min)} to {t(actual.max)}</span>
-        </>
-      )}
-      <span class="feels-context">{context}</span>
-    </div>
-  );
-}
+const PLOT_H = 44;
+const CELL_W = 56;
 
 /**
- * With `feels` (the science engine's UTCI per hour) each hour also shows the
- * real temperature, so the model's number never stands alone (US-069).
+ * The hourly chart: a feels-like line with precipitation bars, one column an
+ * hour. Each column draws its own stretch of the line (half-way to each
+ * neighbour), so the chart scrolls as a plain list and stays a list for
+ * screen readers. With `feels` (the science engine's UTCI per hour) each hour
+ * also shows the real temperature, so the model's number never stands alone (US-069).
  */
 export function HourlyStrip({ hours, inWindow, units, feels }: { hours: Hour[]; inWindow: Set<string>; units: Units; feels?: (number | null)[] }) {
   const fmt = timeFmt(units.clock);
+  const vals = hours.map((h, i) => (feels ? feels[i] : h.feels) ?? h.temp);
+  const lo = Math.min(...vals);
+  const hi = Math.max(...vals);
+  const span = Math.max(4, hi - lo);
+  const y = (v: number) => 6 + (1 - (v - lo) / span) * (PLOT_H - 12);
   return (
-    // Focusable so the strip can be scrolled from the keyboard (WCAG 2.1.1).
-    <ol class="hourly" aria-label="Hourly feels-like" tabIndex={0}>
+    // Focusable so the chart can be scrolled from the keyboard (WCAG 2.1.1).
+    <ol class="hourly chart" aria-label="Hourly feels-like" tabIndex={0}>
       {hours.map((h, i) => {
         const f = feels ? feels[i] : h.feels;
+        const v = vals[i];
+        const prev = i > 0 ? (vals[i - 1] + v) / 2 : v;
+        const next = i < vals.length - 1 ? (vals[i + 1] + v) / 2 : v;
+        const wx = weatherKindFor(h.code, h.isDay, h.wind);
         return (
           <li key={h.time} class={inWindow.has(h.time) ? 'in' : undefined}>
             <span class="meta">{fmt(h.time)}</span>
-            <span class="dot" style={{ background: tempColor(f ?? h.temp) }} aria-hidden="true" />
+            <WeatherMark kind={wx.kind} strength={wx.strength} size={20} />
+            <svg class="plot" viewBox={`0 0 ${CELL_W} ${PLOT_H}`} aria-hidden="true">
+              <path d={`M0 ${y(prev)}L${CELL_W / 2} ${y(v)}L${CELL_W} ${y(next)}`} fill="none" stroke="var(--color-ink)" stroke-width="2" />
+              <rect x={CELL_W / 2 - 5} y={y(v) - 5} width="10" height="10" fill={tempColor(v)} stroke="var(--color-ink)" stroke-width="1.5" />
+            </svg>
             {feels && <span class="visually-hidden">feels like </span>}
             <span class="t num">{f === null ? <><span aria-hidden="true">–</span><span class="visually-hidden">too hot and humid to put a number on</span></> : fmtTemp(f ?? h.feels, units.temp)}</span>
             {feels && <span class="a num"><span class="visually-hidden">actual </span>{fmtTemp(h.temp, units.temp)}</span>}
+            <span class="bar" aria-hidden="true"><span style={{ height: `${Math.round(h.precipProb)}%` }} /></span>
             <span class="p">{h.precipProb >= 10 ? `${Math.round(h.precipProb)}%` : ''}</span>
             <span class="visually-hidden">{h.precipProb >= 10 ? 'chance of rain' : 'dry'}{inWindow.has(h.time) ? ', while you’re out' : ''}</span>
           </li>

@@ -27,11 +27,11 @@
 }
 
 .wd-progress progress::-webkit-progress-value {
-  background: var(--blue);
+  background: var(--ink);
 }
 
 .wd-progress progress::-moz-progress-bar {
-  background: var(--blue);
+  background: var(--ink);
 }
 
 .wd-progress .small-print {
@@ -186,7 +186,7 @@
 /* ---------- missing for today (US-015) ---------- */
 
 .wd-gaps {
-  border-left: 6px solid var(--blue);
+  border-left: 4px solid var(--ink);
   padding-bottom: 8px;
 }
 
@@ -215,9 +215,11 @@
   padding: 8px 16px;
   border: 0;
   background: none;
-  color: var(--blue-ink);
+  color: var(--ink);
   font-weight: 600;
   text-align: left;
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .wd-gaps li + li .wd-gap {

@@ -3,7 +3,8 @@
 
 @import '@fontsource/jost/latin-400.css';
 @import '@fontsource/jost/latin-500.css';
-@import '@fontsource/jost/latin-700.css';
+@import '@fontsource/jost/latin-600.css';
+@import '../design/tokens.css';
 
 :root {
   color-scheme: light dark;
@@ -15,31 +16,30 @@
     color-scheme: light;
   }
 
-  --paper: light-dark(#f4f1ea, #141311);
-  --surface: light-dark(#fffdf8, #1f1d1a);
-  --surface-2: light-dark(#ebe6db, #2a2723);
-  --ink: light-dark(#111111, #f1ede4);
-  /* Muted ink tuned to stay above 4.5:1 on both paper and surface. */
-  --ink-2: light-dark(#55524b, #b3ada2);
-  --line: light-dark(#d9d3c6, #3a3631);
-  /* Edges that identify a control or its state need 3:1 on paper, surface and surface-2 (WCAG 1.4.11). */
-  --line-strong: light-dark(#7c766b, #857f74);
-  --red: #e2332a;
-  --yellow: #f3bf1a;
-  --blue: light-dark(#1e4fa0, #4f7fd1);
-  --blue-ink: light-dark(#1e4fa0, #8fb0ec);
-  --red-ink: light-dark(#b8221b, #ff8a80);
-  --focus: light-dark(#1e4fa0, #f3bf1a);
+  /* Legacy names, kept as aliases of the semantic tokens in src/design/tokens.css. */
+  --paper: var(--color-surface);
+  --surface: var(--color-card);
+  --surface-2: var(--color-card-2);
+  --ink: var(--color-ink);
+  --ink-2: var(--color-muted);
+  --line: var(--color-line);
+  --line-strong: var(--color-line-strong);
+  --blue: var(--color-cold);
+  --red: var(--color-warm);
+  --yellow: var(--color-wet);
+  /* Links, focus and errors are never primaries: the primaries only ever mean weather. */
+  --blue-ink: var(--color-ink);
+  --red-ink: var(--color-ink);
+  --focus: var(--color-ink);
 
-  --font-display: 'Jost', system-ui, sans-serif;
-  --font-body: -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, 'Segoe UI', Roboto, sans-serif;
-  --radius: 14px;
-  --tabbar-h: 56px;
+  --radius: var(--radius-card);
+  /* The floating bar's height plus the gap beneath it. */
+  --tabbar-h: 80px;
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
   --safe-left: env(safe-area-inset-left, 0px);
   --safe-right: env(safe-area-inset-right, 0px);
-  --ease: cubic-bezier(0.32, 0.72, 0, 1);
+  --ease: var(--spring);
 }
 
 *,
@@ -61,7 +61,7 @@ body {
   min-height: 100dvh;
   background: var(--paper);
   color: var(--ink);
-  font: 16px/1.45 var(--font-body);
+  font: var(--type-body);
   -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
 }
@@ -125,9 +125,8 @@ p {
   z-index: 5;
   margin: 0 -16px;
   padding: calc(4px + var(--safe-top)) 16px 4px;
-  background: color-mix(in srgb, var(--paper) 96%, transparent);
-  backdrop-filter: saturate(1.4) blur(14px);
-  -webkit-backdrop-filter: saturate(1.4) blur(14px);
+  /* Matte: glass is for the tab bar and sheets only, never behind text. */
+  background: var(--paper);
   border-bottom: 1px solid transparent;
 }
 
@@ -149,7 +148,8 @@ p {
 }
 
 .large-title {
-  font: 500 34px/1.1 var(--font-display);
+  font: var(--type-title);
+  font-size: 2.125rem;
   letter-spacing: -0.01em;
   margin: 0 0 4px;
 }
@@ -194,6 +194,7 @@ p {
 
 .subtitle {
   color: var(--ink-2);
+  font: var(--type-caption);
   font-size: 15px;
   margin: 0 0 8px;
 }
@@ -229,25 +230,38 @@ p {
   min-height: 44px;
   border: 0;
   background: none;
-  color: var(--blue-ink);
+  color: var(--ink);
   font-weight: 600;
   padding: 0 4px;
+  /* Tappable text looks tappable: an underline, not a brand colour. */
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
 }
 
 /* ---------- tab bar ---------- */
 
+/* Floats over content, translucent (the one glass surface with sheets), and
+   minimises to its pictograms while scrolling down. */
 .tabbar {
   position: fixed;
-  inset: auto 0 0 0;
   z-index: 10;
+  left: max(12px, calc(var(--safe-left) + 12px));
+  right: max(12px, calc(var(--safe-right) + 12px));
+  bottom: calc(var(--safe-bottom) + 12px);
+  max-width: 480px;
+  margin: 0 auto;
   display: grid;
   grid-auto-flow: column;
   grid-auto-columns: 1fr;
-  padding: 0 var(--safe-right) var(--safe-bottom) var(--safe-left);
-  background: color-mix(in srgb, var(--surface) 88%, transparent);
-  backdrop-filter: saturate(1.4) blur(16px);
-  -webkit-backdrop-filter: saturate(1.4) blur(16px);
-  border-top: 1px solid var(--line);
+  padding: 4px;
+  border-radius: 28px;
+  background: color-mix(in srgb, var(--color-card) 86%, transparent);
+  backdrop-filter: saturate(1.6) blur(20px);
+  -webkit-backdrop-filter: saturate(1.6) blur(20px);
+  border: 1px solid color-mix(in srgb, var(--color-line-strong) 40%, transparent);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.14);
+  transition: max-width var(--motion-standard) var(--spring), padding var(--motion-standard) var(--spring);
 }
 
 .tabbar a {
@@ -255,23 +269,52 @@ p {
   justify-items: center;
   align-content: center;
   gap: 2px;
-  min-height: var(--tabbar-h);
+  min-height: 56px;
+  border-radius: 24px;
   color: var(--ink-2);
   text-decoration: none;
-  font-size: 11px;
-  font-weight: 500;
+  font: 500 11px/1.2 var(--font-body);
+  transition: min-height var(--motion-standard) var(--spring);
 }
 
 .tabbar a[aria-current='page'] {
   color: var(--ink);
-  /* Weight and a rule, not colour alone, mark the current section (WCAG 1.4.1). */
+  /* Filled pictogram and weight, not colour alone, mark the current section (WCAG 1.4.1). */
   font-weight: 700;
-  box-shadow: inset 0 2px 0 var(--ink);
+  background: color-mix(in srgb, var(--color-ink) 8%, transparent);
 }
 
-.tabbar svg {
+.tabbar .pictogram {
   width: 24px;
   height: 24px;
+  --knock: var(--color-card);
+}
+
+.tabbar a:not([aria-current='page']) .pictogram {
+  opacity: 0.8;
+}
+
+.tabbar .tab-label {
+  transition: opacity var(--motion-quick) ease;
+}
+
+.tabbar.is-small {
+  max-width: 300px;
+}
+
+.tabbar.is-small a {
+  min-height: 44px;
+}
+
+.tabbar.is-small .tab-label {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+  /* Still the link's name for assistive tech. */
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
 }
 
 /* ---------- surfaces ---------- */
@@ -281,6 +324,8 @@ p {
   background: var(--surface);
   border-radius: var(--radius);
   margin: 12px 0;
+  /* Pictograms knock out to whatever they sit on. */
+  --knock: var(--color-card);
 }
 
 .card {
@@ -292,11 +337,9 @@ p {
 }
 
 .group-title {
-  font: 500 13px/1 var(--font-body);
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: var(--ink-2);
-  margin: 24px 16px 8px;
+  font: var(--type-headline);
+  color: var(--ink);
+  margin: 32px 4px 8px;
 }
 
 .group-foot {
@@ -357,52 +400,237 @@ p {
   min-height: 36px;
 }
 
-/* ---------- hero ---------- */
+/* ---------- answer (verdict, figure, reason) ---------- */
 
-.hero {
-  display: block;
-  width: 100%;
-  height: auto;
-  margin: 4px 0 0;
+.answer {
+  display: grid;
+  justify-items: start;
 }
 
-.hero .temp-circle {
-  transition: fill 600ms var(--ease);
-}
-
-.readout {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 12px;
+.answer .verdict,
+.answer .verdict.large-title {
+  font: var(--type-display);
+  /* Scales with the user's text size; the figure shrinks first. */
+  font-size: clamp(2.75rem, 13vw, 4rem);
+  letter-spacing: -0.02em;
   margin: 8px 0 0;
 }
 
-.feels {
-  font: 500 64px/1 var(--font-display);
-  letter-spacing: -0.03em;
+.figure-btn {
+  display: block;
+  justify-self: center;
+  border: 0;
+  background: none;
+  padding: 8px 24px;
+  margin: 4px 0 0;
+  border-radius: var(--radius-card);
+  cursor: pointer;
+  --knock: var(--color-surface);
 }
 
-.feels-label {
+.outfit-figure {
+  display: block;
+  height: clamp(140px, 26vh, 220px);
+  width: auto;
+  aspect-ratio: 96 / 128;
+  overflow: visible;
+}
+
+/* The layering animation: a layer slides onto the figure as the advice adds it. */
+.outfit-figure .pg-layer {
+  transition:
+    opacity var(--motion-standard) var(--spring),
+    transform var(--motion-standard) var(--spring);
+}
+
+@starting-style {
+  .outfit-figure .pg-layer {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+}
+
+.feels-line {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  column-gap: 8px;
+  margin: 8px 0 0;
+  font: var(--type-headline);
+  font-weight: 400;
+}
+
+.feels-line .feels {
+  font: var(--type-title);
+}
+
+.temp-key {
+  display: inline-block;
+  flex: none;
+  width: 10px;
+  height: 0.9em;
+  align-self: center;
+  outline: 1px solid color-mix(in srgb, var(--color-ink) 55%, transparent);
+  outline-offset: -1px;
+}
+
+.answer-sub {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0;
   color: var(--ink-2);
-  font-size: 14px;
-}
-
-.verdict {
-  font: 500 30px/1.15 var(--font-display);
-  margin: 8px 0 2px;
+  font: var(--type-caption);
+  font-size: 15px;
 }
 
 .summary {
   color: var(--ink-2);
-  margin: 0 0 8px;
+  margin: 4px 0 8px;
+}
+
+/* ---------- your day ---------- */
+
+.day-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 8px;
+  margin: 8px 0;
+  padding: 0;
+  list-style: none;
+}
+
+.day-chip {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px;
+  border-radius: 16px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  --knock: var(--color-card);
+}
+
+.day-chip.coldest {
+  border: 2px solid var(--ink);
+  padding: 11px;
+}
+
+.day-chip-text {
+  display: grid;
+}
+
+.day-chip-when {
+  font: var(--type-caption);
+  color: var(--ink-2);
+}
+
+.day-chip-feels {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font: var(--type-headline);
+}
+
+.day-chip-note {
+  font: var(--type-caption);
+  font-weight: 600;
+}
+
+.notice {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 8px 0;
+  padding: 12px 16px;
+  border-radius: 16px;
+  background: var(--surface);
+  font-weight: 600;
+  --knock: var(--color-card);
+}
+
+.notes {
+  list-style: none;
+  padding-left: 16px;
+}
+
+.pictogram {
+  display: block;
+  flex: none;
+  overflow: visible;
+}
+
+.wx {
+  flex: none;
+}
+
+.mini-figure {
+  display: block;
+  flex: none;
+  width: 30px;
+  height: 40px;
 }
 
 .stale {
   display: inline-block;
   font-size: 13px;
-  color: var(--red-ink);
+  font-weight: 600;
+  color: var(--ink);
   margin-top: 4px;
+}
+
+/* ---------- Today's compact header ---------- */
+
+.compact-head {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  margin: 0 -16px;
+  padding: calc(4px + var(--safe-top)) 16px 0;
+  background: var(--paper);
+}
+
+.compact-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+}
+
+.compact-row .grow {
+  flex: 1;
+}
+
+.compact-head .place-btn {
+  font: var(--type-headline);
+}
+
+.head-date {
+  color: var(--ink-2);
+}
+
+.updated {
+  margin: -6px 0 0;
+  font: var(--type-caption);
+  color: var(--ink-2);
+}
+
+.updated.stale {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--ink);
+}
+
+.stale-mark {
+  display: inline-grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  background: var(--ink);
+  color: var(--paper);
+  font-size: 11px;
+  font-weight: 700;
 }
 
 /* ---------- chips ---------- */
@@ -431,22 +659,27 @@ p {
 .chip i {
   width: 8px;
   height: 8px;
-  border-radius: 50%;
   background: var(--ink);
   flex: none;
 }
 
+.chip .chip-glyph,
+.chip .pictogram {
+  width: 18px;
+  height: 18px;
+}
+
 .chip.rain i {
-  background: var(--blue);
+  background: var(--color-wet);
 }
 .chip.cold i {
-  background: var(--ink-2);
+  background: var(--color-cold);
 }
 .chip.sun i {
-  background: var(--yellow);
+  background: var(--color-warm);
 }
 .chip.warn i {
-  background: var(--red);
+  background: var(--ink);
 }
 .chip.info i {
   background: transparent;
@@ -551,8 +784,8 @@ p {
 /* ---------- layers ---------- */
 
 .mark {
-  width: 24px;
-  height: 24px;
+  width: 28px;
+  height: 28px;
   flex: none;
 }
 
@@ -632,8 +865,52 @@ p {
 }
 
 .hourly .p {
-  color: var(--blue-ink);
+  color: var(--ink-2);
   min-height: 1em;
+}
+
+/* The chart: columns sit edge to edge so each draws its stretch of the line. */
+.hourly.chart {
+  gap: 0;
+}
+
+.hourly.chart li {
+  width: 56px;
+  gap: 4px;
+  border-radius: 0;
+}
+
+.hourly.chart li.in {
+  background: var(--surface);
+  box-shadow: inset 0 -3px 0 var(--ink);
+}
+
+.hourly .plot {
+  display: block;
+  width: 56px;
+  height: 44px;
+  overflow: visible;
+}
+
+.hourly .a {
+  color: var(--ink-2);
+  font-size: 12px;
+}
+
+/* Precipitation bars: yellow means wet; the edge is the 3:1 twin so the bar reads on paper. */
+.hourly .bar {
+  display: flex;
+  align-items: flex-end;
+  width: 12px;
+  height: 24px;
+  border-bottom: 1px solid var(--line-strong);
+}
+
+.hourly .bar span {
+  display: block;
+  width: 100%;
+  background: var(--color-wet);
+  box-shadow: inset 0 2px 0 var(--color-wet-mark);
 }
 
 /* ---------- heads-ups ---------- */
@@ -662,12 +939,15 @@ p {
 
 .small-print a,
 .link {
-  color: var(--blue-ink);
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 /* ---------- sheet (bottom dialog) ---------- */
 
 dialog.sheet {
+  --knock: var(--color-card);
   margin: auto auto 0;
   width: min(100%, 560px);
   max-width: 100%;
@@ -758,9 +1038,10 @@ dialog.sheet[open]::backdrop {
 }
 
 .btn.danger {
-  /* Darker than --red so white bold text clears 4.5:1. */
-  background: #c4261e;
-  color: #fff;
+  /* Red never means error here: destructive actions are marked by shape and words. */
+  background: transparent;
+  color: var(--ink);
+  box-shadow: inset 0 0 0 2px var(--ink);
 }
 
 .btn.wide {
@@ -837,10 +1118,46 @@ dialog.sheet[open]::backdrop {
   gap: 0;
 }
 
-.day-row .mini {
-  width: 36px;
-  height: 36px;
-  flex: none;
+.day-row {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* A day that needs something today doesn't: an ink rule and the words, never colour alone. */
+.day-row.flagged {
+  box-shadow: inset 4px 0 0 var(--ink);
+}
+
+.day-flag {
+  display: inline-block;
+  margin-top: 4px;
+  padding: 2px 8px;
+  border: 1px solid var(--ink);
+  font: var(--type-caption);
+  font-weight: 600;
+}
+
+.tomorrow {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.tomorrow .mini-figure {
+  width: 48px;
+  height: 64px;
+}
+
+.tomorrow-verdict {
+  font: var(--type-title);
+  margin: 2px 0;
+}
+
+.tomorrow-sub {
+  margin: 0;
+  color: var(--ink-2);
 }
 
 .day-row .range {
@@ -876,7 +1193,7 @@ dialog.sheet[open]::backdrop {
 
 .empty h2 {
   color: var(--ink);
-  font-size: 22px;
+  font: var(--type-title);
   margin-bottom: 6px;
 }
 

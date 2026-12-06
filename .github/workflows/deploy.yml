@@ -65,9 +65,9 @@ jobs:
               process.stdout.write(db.uuid);
             });')
           echo "::add-mask::$DB_ID"
-          CONFIG=worker/wrangler.deploy.toml
+          CONFIG=services/notifier/wrangler.deploy.toml
           trap 'rm -f "$CONFIG"' EXIT
-          sed "s/LAYERED_DB_ID/$DB_ID/" worker/wrangler.toml > "$CONFIG"
+          sed "s/LAYERED_DB_ID/$DB_ID/" services/notifier/wrangler.toml > "$CONFIG"
           npx wrangler d1 migrations apply layered-db --remote --config "$CONFIG"
           npx wrangler deploy --config "$CONFIG"
         env:

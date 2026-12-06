@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (c) 2026 torrentsec
 
-import { handleUnsubscribe } from '../../_lib/push';
+import { handleUnsubscribe } from '../../../services/push';
 
 interface Env {
   DB?: D1Database;

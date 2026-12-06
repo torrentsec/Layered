@@ -1,14 +1,14 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (c) 2026 torrentsec
 
-import { notificationText } from '../../src/engine/notify';
-import type { Advice, BandId, ExtraId, Hour } from '../../src/engine';
-import { biasPrior } from '../../src/engine/science/personal';
-import type { Forecast } from '../../src/data/forecast-types';
-import { planDayFor, type PlanInput } from '../../src/data/day-plan';
-import { engineOf } from '../../src/data/engine-choice';
-import { timeFmt } from '../../src/data/format';
-import type { PushProfile } from '../../src/data/push-api';
+import { notificationText } from '../../../src/engine/notify';
+import type { Advice, BandId, ExtraId, Hour } from '../../../src/engine';
+import { biasPrior } from '../../../src/engine/science/personal';
+import type { Forecast } from '../../../src/data/forecast-types';
+import { planDayFor, type PlanInput } from '../../../src/data/day-plan';
+import { engineOf } from '../../../src/data/engine-choice';
+import { timeFmt } from '../../../src/data/format';
+import type { PushProfile } from '../../../src/data/push-api';
 
 /**
  * The app's own planner, `planDayFor`, fed from the push profile instead of

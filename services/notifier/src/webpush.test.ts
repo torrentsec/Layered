@@ -2,7 +2,7 @@
 // Copyright (c) 2026 torrentsec
 
 import { describe, expect, it, vi } from 'vitest';
-import { fromB64url, toB64url } from '../../functions/_lib/b64';
+import { fromB64url, toB64url } from '../../shared/b64';
 import { encryptPayload, importVapid, JWT_LIFETIME_S, MAX_PLAINTEXT, RECORD_SIZE, sendPush, vapidAuthorization } from './webpush';
 
 const b = (s: string) => fromB64url(s)!;

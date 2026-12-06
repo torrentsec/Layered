@@ -1,7 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (c) 2026 torrentsec
 
-import type { Database, Statement } from './db';
+import type { Database, Statement } from '../shared/db';
+
+// The push service owns `push_subscriptions`. The notifier reads and marks rows
+// through this module only, so the schema has one home.
 
 /** The Worker also lists rows, which the sync API never needs. */
 export interface ListStatement extends Statement {

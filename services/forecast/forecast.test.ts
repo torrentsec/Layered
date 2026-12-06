@@ -3,7 +3,8 @@
 
 import { describe, expect, it, vi } from 'vitest';
 import { LONDON } from '../../src/data/metno.fixture';
-import { metnoForecast, offsetFor, onRequestGet, parseQuery, USER_AGENT } from './forecast';
+import { handleForecast } from './handler';
+import { metnoForecast, offsetFor, parseQuery, USER_AGENT } from './metno-proxy';
 
 const params = (q: string) => new URLSearchParams(q);
 
@@ -77,7 +78,7 @@ describe('metnoForecast', () => {
   });
 });
 
-describe('onRequestGet', () => {
+describe('handleForecast', () => {
   it('calls fetch with the global receiver, as the Workers runtime requires', async () => {
     // Mirrors the runtime's "Illegal invocation" check that Node doesn't make.
     const strictFetch = vi.fn(function (this: unknown) {
@@ -88,7 +89,7 @@ describe('onRequestGet', () => {
     vi.stubGlobal('caches', { default: { match: async () => undefined, put: async () => undefined } });
     try {
       const request = new Request('https://layered.test/api/forecast?lat=51.51&lon=-0.13&tz=Europe/London');
-      const res = await onRequestGet({ request } as unknown as Parameters<typeof onRequestGet>[0]);
+      const res = await handleForecast(request);
       expect(res.status).toBe(200);
       expect(((await res.json()) as { source: string }).source).toBe('met-norway');
       expect(strictFetch).toHaveBeenCalledOnce();

@@ -5,7 +5,7 @@ import type { LearnSnapshot } from '../../src/engine/learning';
 import type { Activity, Effort } from '../../src/engine/types';
 import type { PushProfile, PushRoutine, PushSchedule, SubscribeRequest } from '../../src/data/push-api';
 import { MAX_PUSH_ROUTINES, MAX_SUBSCRIBE_BYTES } from '../../src/data/push-api';
-import { fromB64url } from './b64';
+import { fromB64url } from '../shared/b64';
 
 export const ACTIVITIES: readonly Activity[] = ['walking', 'standing', 'cycling', 'transport', 'running', 'hiking', 'night', 'office', 'indoors'];
 

@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (c) 2026 torrentsec
 
-import { addDays, weekday } from '../../src/data/format';
-import type { PushSchedule } from '../../src/data/push-api';
+import { addDays, weekday } from '../../../src/data/format';
+import type { PushSchedule } from '../../../src/data/push-api';
 
 /** Matches the cron interval: each scheduled time falls in exactly one run's window. */
 export const WINDOW_MINUTES = 15;

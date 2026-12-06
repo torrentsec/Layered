@@ -18,7 +18,7 @@ crons = ["*/15 * * * *"]
 binding = "DB"
 database_name = "layered-db"
 database_id = "LAYERED_DB_ID"
-migrations_dir = "../migrations"
+migrations_dir = "../../migrations"
 
 [vars]
 VAPID_SUBJECT = "https://layered-a9i.pages.dev"

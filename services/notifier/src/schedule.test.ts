@@ -2,7 +2,7 @@
 // Copyright (c) 2026 torrentsec
 
 import { describe, expect, it } from 'vitest';
-import type { PushSchedule } from '../../src/data/push-api';
+import type { PushSchedule } from '../../../src/data/push-api';
 import { dueFor, localClock, occasionDate, type LocalClock, type Marks } from './schedule';
 
 const at = (iso: string) => Date.parse(iso);

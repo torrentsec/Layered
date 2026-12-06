@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (c) 2026 torrentsec
 
-import { SQL, type Database } from './db';
-import { empty, error, json, rawJson } from './http';
-import { hashClient, hit, READ_LIMIT, WRITE_LIMIT, type Limit } from './ratelimit';
+import type { Database } from '../shared/db';
+import { empty, error, json, rawJson } from '../shared/http';
+import { hashClient, hit, READ_LIMIT, WRITE_LIMIT, type Limit } from '../shared/ratelimit';
+import { SYNC_SQL as SQL } from './store';
 import { isSyncCode, MAX_BLOB_BYTES, parsePutBody } from './validate';
 
 /**

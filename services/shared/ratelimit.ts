@@ -1,7 +1,15 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (c) 2026 torrentsec
 
-import { SQL, type Database } from './db';
+import type { Database } from './db';
+
+/** The rate limiter owns the `rate_limits` table; sync and push share it through this module. */
+export const RATE_SQL = {
+  hit:
+    'INSERT INTO rate_limits (key, "window", count) VALUES (?1, ?2, 1) ' +
+    'ON CONFLICT (key, "window") DO UPDATE SET count = count + 1 RETURNING count',
+  sweep: 'DELETE FROM rate_limits WHERE "window" < ?1',
+} as const;
 
 export const HOUR_MS = 3_600_000;
 
@@ -34,10 +42,10 @@ export interface Verdict {
 /** Fixed window: counts the hit, then allows it while the count is within `max`. */
 export async function hit(db: Database, client: string, limit: Limit, now: number): Promise<Verdict> {
   const window = Math.floor(now / limit.windowMs);
-  const row = await db.prepare(SQL.hit).bind(`${limit.bucket}:${client}`, window).first<{ count: number }>();
+  const row = await db.prepare(RATE_SQL.hit).bind(`${limit.bucket}:${client}`, window).first<{ count: number }>();
   const count = row?.count ?? 1;
   // The first hit of a window is a cheap moment to drop counters nobody can reach any more.
-  if (count === 1) await db.prepare(SQL.sweep).bind(window - 1).run();
+  if (count === 1) await db.prepare(RATE_SQL.sweep).bind(window - 1).run();
   const retryAfter = Math.ceil(((window + 1) * limit.windowMs - now) / 1000);
   return { allowed: count <= limit.max, retryAfter };
 }

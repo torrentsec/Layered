@@ -3,10 +3,10 @@
 
 import { describe, expect, it } from 'vitest';
 import { MAX_SUBSCRIBE_BYTES, PUSH_API, type SubscribeRequest } from '../../src/data/push-api';
-import { toB64url } from './b64';
+import { toB64url } from '../shared/b64';
 import { FakePushD1 } from './fake-push-d1';
-import { handleKey, handleSubscribe, handleUnsubscribe, newPushId } from './push';
-import { isPushEndpoint, isPushId, isTimeZone, parseSubscribe } from './push-validate';
+import { handleKey, handleSubscribe, handleUnsubscribe, newPushId } from './handler';
+import { isPushEndpoint, isPushId, isTimeZone, parseSubscribe } from './validate';
 
 const NOW = 1_800_000_000_000;
 const P256DH = toB64url(new Uint8Array([4, ...new Array(64).fill(7)]));

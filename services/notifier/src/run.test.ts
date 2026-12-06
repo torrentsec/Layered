@@ -2,16 +2,16 @@
 // Copyright (c) 2026 torrentsec
 
 import { describe, expect, it, vi } from 'vitest';
-import type { Hour } from '../../src/engine';
-import type { Forecast } from '../../src/data/forecast-types';
-import type { PushPayload, PushProfile, PushSchedule } from '../../src/data/push-api';
-import { LONDON } from '../../src/data/metno.fixture';
-import { OPEN_METEO_LONDON } from '../../src/data/openmeteo.fixture';
-import { FakePushD1 } from '../../functions/_lib/fake-push-d1';
+import type { Hour } from '../../../src/engine';
+import type { Forecast } from '../../../src/data/forecast-types';
+import type { PushPayload, PushProfile, PushSchedule } from '../../../src/data/push-api';
+import { LONDON } from '../../../src/data/metno.fixture';
+import { OPEN_METEO_LONDON } from '../../../src/data/openmeteo.fixture';
+import { FakePushD1 } from '../../push/fake-push-d1';
 import { fetchForecast, FORECAST_DAYS } from './forecast';
 import { changed, parseSummary, planFor, summarise } from './plan';
 import { groupByPlace, jobsFor, placeKey, runOnce, type Kind } from './run';
-import type { SubscriptionRow } from '../../functions/_lib/push-db';
+import type { SubscriptionRow } from '../../push';
 
 // Pinned to the bands: these fixtures vary apparent temperature only, which the science engine doesn't read.
 // Agreement with the app under both engines is checked in src/state/notify-agree.test.ts.

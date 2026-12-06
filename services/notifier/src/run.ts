@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (c) 2026 torrentsec
 
-import { addDays } from '../../src/data/format';
-import type { Forecast } from '../../src/data/forecast-types';
-import type { PushPayload, PushProfile, PushSchedule } from '../../src/data/push-api';
-import { PUSH_SQL, type PushDatabase, type SubscriptionRow } from '../../functions/_lib/push-db';
+import { addDays } from '../../../src/data/format';
+import type { Forecast } from '../../../src/data/forecast-types';
+import type { PushPayload, PushProfile, PushSchedule } from '../../../src/data/push-api';
+import { PUSH_SQL, type PushDatabase, type SubscriptionRow } from '../../push';
 import { bodyFor, changed, parseSummary, planFor, summarise } from './plan';
 import { dueFor, localClock, type LocalClock } from './schedule';
 

@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (c) 2026 torrentsec
 
-import { SQL } from './db';
-import { PUSH_SQL, type ListStatement, type PushDatabase, type SubscriptionRow } from './push-db';
+import { RATE_SQL as SQL } from '../shared/ratelimit';
+import { PUSH_SQL, type ListStatement, type PushDatabase, type SubscriptionRow } from './store';
 
 type Row = SubscriptionRow & { created_at: number; updated_at: number };
 

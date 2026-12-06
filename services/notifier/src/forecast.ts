@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (c) 2026 torrentsec
 
-import { forecastUrl, parseForecast, type Forecast } from '../../src/data/forecast-types';
-import { METNO_URL, parseMetno, type MetnoResponse } from '../../src/data/metno';
-import { USER_AGENT } from '../../functions/api/forecast';
+import { forecastUrl, parseForecast, type Forecast } from '../../../src/data/forecast-types';
+import { METNO_URL, parseMetno, type MetnoResponse } from '../../../src/data/metno';
+import { USER_AGENT } from '../../forecast';
 
 /** Today and tomorrow are all a notification needs. */
 export const FORECAST_DAYS = 2;

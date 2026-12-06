@@ -2,10 +2,13 @@
 // Copyright (c) 2026 torrentsec
 
 import { describe, expect, it } from 'vitest';
-import { SQL, type Database, type Statement } from './db';
-import { HOUR_MS, hashClient } from './ratelimit';
-import { handleSync, MAX_SKEW_MS } from './sync';
+import type { Database, Statement } from '../shared/db';
+import { HOUR_MS, RATE_SQL, hashClient } from '../shared/ratelimit';
+import { handleSync, MAX_SKEW_MS } from './handler';
+import { SYNC_SQL } from './store';
 import { isSyncCode, MAX_BLOB_BYTES, parsePutBody, SYNC_ALPHABET } from './validate';
+
+const SQL = { ...SYNC_SQL, ...RATE_SQL };
 
 /** Understands exactly the statements in SQL, so a query change breaks the test rather than passing silently. */
 class FakeD1 implements Database {

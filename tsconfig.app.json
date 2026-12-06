@@ -8,5 +8,5 @@
     "jsxImportSource": "preact",
     "types": ["vite/client", "vite-plugin-pwa/client"]
   },
-  "include": ["src", "worker/src/plan.ts", "functions/_lib/push-validate.ts", "functions/_lib/b64.ts"]
+  "include": ["src", "services/notifier/src/plan.ts", "services/push/validate.ts", "services/shared/b64.ts"]
 }

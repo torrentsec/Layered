@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (c) 2026 torrentsec
 
-import { fromB64url, toB64url } from '../../functions/_lib/b64';
+import { fromB64url, toB64url } from '../../shared/b64';
 
 /**
  * Web Push with WebCrypto only: message encryption per RFC 8291 (aes128gcm,

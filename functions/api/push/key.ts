@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (c) 2026 torrentsec
 
-import { handleKey } from '../../_lib/push';
+import { handleKey } from '../../../services/push';
 
 interface Env {
   VAPID_PUBLIC_KEY?: string;

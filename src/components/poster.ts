@@ -3,8 +3,7 @@
 
 import type { LayerAdvice } from '../engine/types';
 import { tempColor } from '../design/scale';
-import { garmentGlyph, type OutfitModel, type PictogramData, type Role } from '../design/pictograms';
-import { figure } from '../design/pictograms/glyphs';
+import { garmentGlyph, garmentStack, lineArt, type OutfitModel, type PictogramData, type Role } from '../design/pictograms';
 import { garmentFor } from '../presenters/outfit';
 
 export const POSTER_W = 1080;
@@ -14,12 +13,23 @@ const M = 72;
 // The poster is a printed object, so it keeps the paper palette whatever the
 // app theme is.
 // Values are the light-theme semantic tokens (src/design/tokens.css).
-export const PAPER = { paper: '#f3f0ea', ink: '#111111', muted: '#6b6862', cold: '#3b5ba5', warm: '#d14836', wet: '#e8c04a', wetMark: '#9a7800' };
+export const PAPER = { paper: '#f6f4ef', ink: '#1a1917', muted: '#66625b', oatmeal: '#ece8df', cotton: '#ffffff', warm: '#d49a3a', warmMark: '#a8741c', wet: '#4e6e8e', warmTint: '#f7ead2', wetTint: '#dfe7ef' };
 
-const ROLE_COLOR: Record<Role, string> = { ink: PAPER.ink, knock: PAPER.paper, muted: PAPER.muted, cold: PAPER.cold, warm: PAPER.warm, wet: PAPER.wet };
+const ROLE_COLOR: Record<Role, string> = {
+  ink: PAPER.ink,
+  knock: PAPER.paper,
+  muted: PAPER.muted,
+  cold: PAPER.wet,
+  warm: PAPER.warm,
+  wet: PAPER.wet,
+  card: PAPER.cotton,
+  'card-2': PAPER.oatmeal,
+  'warm-tint': PAPER.warmTint,
+  'wet-tint': PAPER.wetTint,
+};
 
-const DISPLAY = "'Jost', system-ui, sans-serif";
-const BODY = "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif";
+const DISPLAY = "'Newsreader', Georgia, serif";
+const BODY = "'Inter Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif";
 export const font = (weight: number, size: number, family: 'display' | 'body' = 'display') =>
   `${weight} ${size}px ${family === 'display' ? DISPLAY : BODY}`;
 
@@ -202,15 +212,17 @@ function drawPictogram(c: CanvasRenderingContext2D, data: PictogramData, x: numb
   c.translate(-vx, -vy);
   for (const p of data.prims) {
     const path = new Path2D(p.d);
+    c.globalAlpha = p.opacity ?? 1;
     if (p.fill) {
       c.fillStyle = ROLE_COLOR[p.fill];
       c.fill(path);
     }
+    c.globalAlpha = p.opacity ?? 1;
     if (p.stroke) {
-      c.strokeStyle = p.stroke === 'wet' ? PAPER.wetMark : ROLE_COLOR[p.stroke];
+      c.strokeStyle = p.stroke === 'warm' ? PAPER.warmMark : ROLE_COLOR[p.stroke];
       c.lineWidth = p.width ?? 2;
-      c.lineCap = 'square';
-      c.lineJoin = 'miter';
+      c.lineCap = p.round ? 'round' : 'square';
+      c.lineJoin = p.round ? 'round' : 'miter';
       c.setLineDash(p.dash ? p.dash.split(' ').map(Number) : []);
       c.stroke(path);
     }
@@ -219,14 +231,14 @@ function drawPictogram(c: CanvasRenderingContext2D, data: PictogramData, x: numb
 }
 
 function drawMark(c: CanvasRenderingContext2D, m: MarkOp): void {
-  drawPictogram(c, garmentGlyph(garmentFor(m.kind, undefined, m.label)), m.x, m.y, m.size, m.size);
+  drawPictogram(c, lineArt(garmentGlyph(garmentFor(m.kind, undefined, m.label))), m.x, m.y, m.size, m.size);
 }
 
 /** The outfit figure, with a temperature key: the one place colour carries the day's warmth. */
 function drawHero(c: CanvasRenderingContext2D, d: PosterData): void {
   const h = 128 * FIG_SCALE;
-  const w = 96 * FIG_SCALE;
-  drawPictogram(c, figure(d.outfit), (POSTER_W - w) / 2, HERO.y, w, h);
+  const w = (124 / 112) * h;
+  drawPictogram(c, garmentStack(d.outfit), (POSTER_W - w) / 2, HERO.y, w, h);
   c.fillStyle = tempColor(d.feels);
   c.fillRect(M, HERO.y + h - 120, 24, 120);
   c.fillStyle = PAPER.ink;
@@ -254,10 +266,10 @@ export function drawPoster(c: CanvasRenderingContext2D, d: PosterData): void {
   c.fillRect(M, FOOTER_RULE, POSTER_W - M * 2, 3);
 }
 
-/** Jost may not be loaded yet if Today rendered before the stylesheet's fonts arrived. */
+/** The fonts may not be loaded yet if Today rendered before the stylesheet's fonts arrived. */
 export async function loadPosterFonts(): Promise<void> {
   try {
-    await Promise.race([document.fonts.load(font(500, 96)), new Promise((r) => setTimeout(r, 1500))]);
+    await Promise.race([document.fonts.load(font(600, 96)), new Promise((r) => setTimeout(r, 1500))]);
   } catch {
     // The system font fallback in the font stack is fine.
   }

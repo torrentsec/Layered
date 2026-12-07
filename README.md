@@ -5,7 +5,8 @@ Layered turns your local forecast into what to wear, from the clothes you actual
 **Live:** https://layered-a9i.pages.dev
 
 <p align="center">
-  <img src="docs/images/today.png" width="260" alt="Today in London: Bundle up, with an outfit figure in a heavy coat, hat and gloves, then Feels -9° and the morning as two chips.">
+  <img src="docs/images/today.png" width="260" alt="Today in London, Editorial design: Bundle up in a serif headline, an open coat over a jumper with a hat and gloves beside it, Feels -9° · Air 5° to 10°, then the long-sleeve top, thick jumper, navy wool coat, jeans and boots as rows with fabric swatches.">
+  <img src="docs/images/today-atmospheric.png" width="260" alt="Today in London, Atmospheric design: Bundle up on a glass card, the coat glowing amber, an activity pill set to Walking, and an hourly ribbon with the 08:00 leave and 12:00 return hours outlined.">
   <img src="docs/images/week.png" width="260" alt="Week: tomorrow's outfit, then each of the next 16 days with a small outfit figure, its verdict, a weather glyph and its feels-like range.">
   <img src="docs/images/wardrobe.png" width="260" alt="Wardrobe: 10 of 23 categories set, with quantities per thickness for each category.">
 </p>

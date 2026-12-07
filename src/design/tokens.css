@@ -2,65 +2,96 @@
    Copyright (c) 2026 torrentsec */
 
 /*
- * Layered design tokens. Semantic names first, so meaning survives a palette
- * change (design brief, Dec 2026). Colour is a data channel:
- *   cold  = feels-like below comfort      (never decoration or links)
- *   warm  = warm, sun, UV                 (never errors)
- *   wet   = rain, take an umbrella        (never highlights or buttons)
- *   ink   = text, figure, structure
- *   muted = secondary information, inactive
- * Every colour cue also has a shape or text twin.
+ * Layered design tokens: natural textiles and two atmospheric accents.
+ * Two concepts share these names and are chosen in Settings → Appearance:
+ *   editorial   (Concept A) Tactile Editorial & Morning Brief  — the default
+ *   atmospheric (Concept B) Atmospheric Glass & Kinetic Timeline
+ * The concept is `data-concept` on <html>; each overrides only what differs.
  *
- * Contrast (WCAG 2.2): ink on surface is 16:1 in both themes (AAA). muted
- * clears 4.5:1 on surface and card. cold and the dark-theme primaries clear
- * 4.5:1 as text; light-theme warm and wet are graphics-only, so they have
- * text twins (warm-text) and a graphics twin with 3:1 (wet-mark).
+ * Colour carries meaning, never decoration:
+ *   warm (Ochre Warmth)   warmth curves, sun, insulation layers
+ *   wet  (Rain Slate)     showers, wind, waterproof shells
+ * Everything else is textile neutrals. Every colour cue has a word or shape twin.
+ *
+ * Contrast (WCAG 2.2): ink 16:1 on linen. muted 5.5:1 on linen, 5.0:1 on
+ * oatmeal. Rain slate clears 4.5:1 as text on linen and cotton. Ochre is
+ * 2.3:1, so it is a fill only: warm-mark (3:1) draws thin strokes and
+ * warm-text (5.9:1) is its text twin.
  */
 :root {
   /* ---- colour ---- */
-  --color-surface: light-dark(#f3f0ea, #121212);
-  --color-card: light-dark(#fffdf8, #1e1d1b);
-  --color-card-2: light-dark(#e9e4da, #2a2825);
-  --color-ink: light-dark(#111111, #f3f0ea);
-  --color-muted: light-dark(#6b6862, #a39f97);
-  --color-line: light-dark(#d6d0c4, #34322e);
+  --color-surface: light-dark(#f6f4ef, #151413); /* Alabaster Linen */
+  --color-card: light-dark(#ffffff, #22201d); /* Crisp Cotton */
+  --color-card-2: light-dark(#ece8df, #2c2a26); /* Warm Oatmeal */
+  --color-ink: light-dark(#1a1917, #f2efe8); /* Charcoal Ink */
+  --color-muted: light-dark(#66625b, #a8a398); /* Stone Slate */
+  --color-line: light-dark(#e4dfd5, #34312d);
   /* Edges that identify a control or its state: 3:1 (WCAG 1.4.11). */
-  --color-line-strong: light-dark(#8a8578, #6e6a62);
-  --color-cold: light-dark(#3b5ba5, #7c9be6);
-  --color-warm: light-dark(#d14836, #f07a66);
-  --color-warm-text: light-dark(#b23a2a, #f07a66);
-  --color-wet: light-dark(#e8c04a, #f2d27a);
-  --color-wet-mark: light-dark(#9a7800, #f2d27a);
+  --color-line-strong: light-dark(#7f7a70, #77736b);
+  --color-warm: light-dark(#d49a3a, #e2b061); /* Ochre Warmth */
+  --color-warm-mark: light-dark(#a8741c, #e2b061);
+  --color-warm-text: light-dark(#80560f, #e2b061);
+  --color-warm-tint: light-dark(#f7ead2, #46381f);
+  --color-wet: light-dark(#4e6e8e, #8faed0); /* Rain Slate */
+  --color-wet-mark: var(--color-wet);
+  --color-wet-tint: light-dark(#dfe7ef, #26313d);
+  /* Cold is told by the same slate as wind and rain: two accents only. */
+  --color-cold: var(--color-wet);
+  --color-cold-tint: var(--color-wet-tint);
 
-  /* ---- type: five steps only ---- */
-  --font-display: 'Jost', system-ui, sans-serif;
-  --font-body: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', system-ui, 'Segoe UI', Roboto, sans-serif;
-  --type-display: 600 64px/1 var(--font-display);
-  --type-title: 600 28px/1.15 var(--font-display);
-  --type-headline: 600 20px/1.25 var(--font-body);
-  --type-body: 400 17px/1.45 var(--font-body);
-  --type-caption: 400 13px/1.35 var(--font-body);
+  /* ---- type ---- */
+  --font-serif: 'Newsreader', 'Iowan Old Style', Georgia, serif;
+  --font-sans: 'Inter Variable', 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, sans-serif;
+  --font-display: var(--font-serif);
+  --font-body: var(--font-sans);
+  --type-verdict: 600 clamp(2.125rem, 10vw, 2.875rem) / 1.1 var(--font-display);
+  --tracking-verdict: -0.02em;
+  --type-section: 600 18px/1.3 var(--font-sans);
+  --type-garment: 500 16px/1.4 var(--font-sans);
+  --type-data: 500 14px/1.2 var(--font-sans);
+  --type-meta: 500 12px/1.3 var(--font-sans);
+  --type-body: 400 16px/1.45 var(--font-sans);
+  /* Kept for older stylesheets. */
+  --type-display: var(--type-verdict);
+  --type-title: 600 24px/1.2 var(--font-sans);
+  --type-headline: var(--type-section);
+  --type-caption: var(--type-meta);
 
-  /* ---- space, shape ---- */
+  /* ---- space, shape, elevation ---- */
   --space-unit: 4px;
-  --space-1: 4px;
-  --space-2: 8px;
-  --space-3: 12px;
-  --space-4: 16px;
-  --space-5: 20px;
-  --space-6: 24px;
-  --space-8: 32px;
   --margin: 20px;
   --radius-card: 20px;
+  --radius-row: 12px;
+  --radius-pill: 999px;
+  --radius-data: 12px;
   --radius-control: 12px;
-  /* Pictograms and charts are square-cornered: Bauhaus honesty. */
-  --radius-data: 0;
+  --shadow-card: 0 4px 16px rgb(26 25 23 / 0.05);
   --target: 44px;
+  --stroke: 1.75px;
 
   /* ---- motion ---- */
-  /* A critically damped spring, sampled; interruptible because it is a transition. */
   --spring: linear(0, 0.016, 0.059, 0.124, 0.206, 0.299, 0.398, 0.498, 0.594, 0.683, 0.763, 0.831, 0.887, 0.931, 0.963, 0.985, 0.998, 1.005, 1.007, 1.006, 1.004, 1.002, 1);
   --motion-standard: 300ms;
   --motion-quick: 200ms;
   --motion-slow: 350ms;
+
+  /* ---- surfaces (editorial: paper cards on linen) ---- */
+  --page-bg: var(--color-surface);
+  --card-bg: var(--color-card);
+  --card-blur: none;
+  --card-border: transparent;
+}
+
+/* Concept B: light, breathable glass over a soft atmosphere. */
+:root[data-concept='atmospheric'] {
+  --font-display: var(--font-sans);
+  --tracking-verdict: -0.035em;
+  --page-bg:
+    radial-gradient(120% 60% at 80% 0%, light-dark(#e3e9ef, #1c2430) 0%, transparent 60%),
+    radial-gradient(90% 50% at 0% 30%, light-dark(#f4ece0, #241f18) 0%, transparent 60%),
+    var(--color-surface);
+  --card-bg: light-dark(rgb(255 255 255 / 0.72), rgb(40 38 35 / 0.72));
+  --card-blur: saturate(1.4) blur(18px);
+  --card-border: light-dark(rgb(255 255 255 / 0.9), rgb(255 255 255 / 0.08));
+  --shadow-card: 0 8px 28px rgb(26 25 23 / 0.07);
 }

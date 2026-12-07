@@ -11,10 +11,14 @@ export const ROLE_VAR: Record<Role, string> = {
   cold: 'var(--color-cold)',
   warm: 'var(--color-warm)',
   wet: 'var(--color-wet)',
+  card: 'var(--color-card)',
+  'card-2': 'var(--color-card-2)',
+  'warm-tint': 'var(--color-warm-tint)',
+  'wet-tint': 'var(--color-wet-tint)',
 };
 
 // Rain strokes are thin: they take the 3:1 graphics twin of yellow.
-const strokeVar = (r: Role) => (r === 'wet' ? 'var(--color-wet-mark)' : ROLE_VAR[r]);
+const strokeVar = (r: Role) => (r === 'wet' ? 'var(--color-wet-mark)' : r === 'warm' ? 'var(--color-warm-mark)' : ROLE_VAR[r]);
 
 function PrimPath({ p }: { p: Prim }) {
   return (
@@ -24,8 +28,9 @@ function PrimPath({ p }: { p: Prim }) {
       stroke={p.stroke ? strokeVar(p.stroke) : undefined}
       stroke-width={p.stroke ? p.width ?? 2 : undefined}
       stroke-dasharray={p.dash}
-      stroke-linecap={p.stroke ? 'square' : undefined}
-      stroke-linejoin={p.stroke ? 'miter' : undefined}
+      stroke-linecap={p.stroke ? (p.round ? 'round' : 'square') : undefined}
+      stroke-linejoin={p.stroke ? (p.round ? 'round' : 'miter') : undefined}
+      opacity={p.opacity}
     />
   );
 }
@@ -53,7 +58,7 @@ export function Pictogram({ data, label, grouped, class: cls, style }: Props) {
       by.get(p.layer)!.push(p);
     }
     body = order.map((layer) => (
-      <g key={layer} class="pg-layer" data-layer={layer}>
+      <g key={layer} class="pg-layer" data-layer={layer} data-glow={by.get(layer)!.find((p) => p.glow)?.glow}>
         {by.get(layer)!.map((p, i) => <PrimPath key={i} p={p} />)}
       </g>
     ));

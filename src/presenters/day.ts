@@ -8,7 +8,7 @@
 import type { Advice, Hour } from '../engine/types';
 import type { DayPlan } from '../data/day-plan';
 import { actualRange } from '../engine/actual';
-import { wetFrom } from '../engine/rain';
+import { firstWet, wetFrom, wetWord } from '../engine/rain';
 import type { TimeFormatter } from '../engine/time';
 import { fmtTemp, type TempUnit } from '../data/units';
 import { feelsRange, heroReading } from '../data/why-science';
@@ -53,9 +53,36 @@ export function feelsLine(a: Advice, u: TempUnit): FeelsLine {
   return { value, feels: `Feels ${fmtTemp(value, u)}`, reason, air: airText };
 }
 
+export interface ComfortLine {
+  /** °C, for the temperature scale. */
+  value: number;
+  /** "Feels 1° with wind + showers from 09:00": the number and what it's made of, in one line. */
+  text: string;
+  /** "Air 10°": the thermometer reading, secondary. */
+  air?: string;
+}
+
+/**
+ * The single-line comfort explanation under the verdict (design concepts,
+ * "Voice"): feels-like first, then the wind and rain that make it, then the
+ * air temperature. Tapping it opens "Why this?".
+ */
+export function comfortLine(a: Advice, u: TempUnit, fmt: TimeFormatter): ComfortLine {
+  const l = feelsLine(a, u);
+  const parts: string[] = [];
+  if (l.reason === 'strong wind') parts.push('strong wind');
+  else if (l.reason === 'feels colder in the wind') parts.push('wind');
+  const wet = firstWet(a.hours);
+  if (wet) parts.push(`${wetWord(a.hours)} from ${fmt(wet.time)}`);
+  const text = l.reason === 'warmer in the sun' ? `${l.feels} in the sun` : parts.length ? `${l.feels} with ${parts.join(' + ')}` : l.feels;
+  return { value: l.value, text, air: l.air };
+}
+
 export interface DayChip {
   /** "Out 08:30". */
   label: string;
+  /** The hour it starts, ISO local time: where it sits on the curve or ribbon. */
+  time: string;
   /** "feels 1°". */
   feels: string;
   feelsC: number;
@@ -72,7 +99,7 @@ function chip(name: string, at: string, hours: Hour[], a: Advice | null, fmt: Ti
   const first = hours[0];
   const c = a ? feelsRange(a).min : Math.min(...hours.map(feelsAt));
   const w = weatherKindFor(first?.code ?? 0, first?.isDay ?? true, Math.max(0, ...hours.map((h) => h.wind)));
-  return { label: `${name} ${fmt(at)}`, feels: `feels ${fmtTemp(c, u)}`, feelsC: c, glyph: w.kind, strength: w.strength, coldest };
+  return { label: `${name} ${fmt(at)}`, time: at, feels: `feels ${fmtTemp(c, u)}`, feelsC: c, glyph: w.kind, strength: w.strength, coldest };
 }
 
 /**

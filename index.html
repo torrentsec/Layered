@@ -10,9 +10,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
     <script>
-      try { document.querySelector('meta[name="color-scheme"]').content = localStorage.getItem('color-scheme') || 'light dark'; } catch (e) {}
+      try {
+        document.querySelector('meta[name="color-scheme"]').content = localStorage.getItem('color-scheme') || 'light dark';
+        document.documentElement.dataset.concept = localStorage.getItem('layered-concept') || 'editorial';
+      } catch (e) {}
     </script>
-    <meta name="theme-color" content="#f3f0ea" />
+    <meta name="theme-color" content="#f6f4ef" />
     <title>Layered</title>
     <meta name="description" content="Turns your local forecast into what to wear: layers, umbrella, gloves." />
     <link rel="author" href="/humans.txt" />
@@ -22,8 +25,9 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="apple-mobile-web-app-title" content="Layered" />
     <link rel="preconnect" href="https://api.open-meteo.com" crossorigin />
-    <!-- The CSS @font-face only reveals this font after the stylesheet parses; the hero needs it first. -->
-    <link rel="preload" href="/node_modules/@fontsource/jost/files/jost-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <!-- The CSS @font-face only reveals these fonts after the stylesheet parses; the verdict needs them first. -->
+    <link rel="preload" href="/node_modules/@fontsource/newsreader/files/newsreader-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
   </head>
   <body>
     <div id="app"></div>

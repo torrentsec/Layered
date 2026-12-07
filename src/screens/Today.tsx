@@ -19,6 +19,8 @@ import { Segmented } from '../components/Segmented';
 import { Chevron } from '../components/Marks';
 import { haptic } from '../components/haptics';
 import { SharePoster } from '../components/SharePoster';
+import { Drawer } from '../components/Drawer';
+import { conceptOf } from '../theme';
 
 const DURATIONS = [2, 5, 10].map((h) => ({ value: h, label: `${h} h` }));
 const EFFORT_OPTIONS = EFFORTS.map((e) => ({ value: e, label: EFFORT_LABEL[e] }));
@@ -54,6 +56,8 @@ export function Today() {
   const fmt = timeFmt(s.units.clock);
   const commuteDay = s.commute.enabled && date && s.commute.days.includes(weekday(date));
   const dayEffort = scalesWithEffort(activity) ? effort : undefined;
+  const concept = conceptOf(s.concept);
+  const adjustSummary = [ACTIVITY_LABEL[activity], commuteDay ? `out ${s.commute.out}, back ${s.commute.back}` : `${duration} h out`].join(' · ');
 
   return (
     <>
@@ -62,11 +66,11 @@ export function Today() {
         {/* Without an answer to lead with, the place is the page's heading. */}
         {!f && <h1 class="visually-hidden large-title" tabIndex={-1}>{title}</h1>}
         <div class="compact-row">
-          <button type="button" class="place-btn" onClick={() => setPlacesOpen(true)} aria-label={`Place: ${title}. Change place`}>
+          <button type="button" class="place-btn" onClick={() => setPlacesOpen(true)} aria-label={`Place: ${title}. Change place or plan a trip`}>
             <span>{title}</span>
             <Chevron />
           </button>
-          {f && <span class="head-date">{longDate(date)}</span>}
+          {f && <span class="head-date"><span aria-hidden="true">· </span>{longDate(date)}</span>}
           <span class="grow" />
           {place && f && <SharePoster forecast={f} date={date} place={title} activity={activity} duration={duration} effort={dayEffort} />}
         </div>
@@ -104,15 +108,17 @@ export function Today() {
             duration={duration}
             routines={routines.value}
             primary
+            detail={<AirChips lat={place.lat} lon={place.lon} date={date} />}
             footer={
               <>
-                <AirChips lat={place.lat} lon={place.lon} date={date} />
                 <HeadsUps hours={f.hours.filter((h) => h.time.slice(0, 13) >= now.slice(0, 13)).slice(0, 24)} units={s.units} />
                 <TodayFeedback forecast={f} date={date} now={now} activity={activity} effort={dayEffort} duration={duration} />
               </>
             }
+            quick={concept === 'atmospheric' && <ActivityPill value={activity} onPick={pickActivity} />}
             controls={
-              <section aria-label="Your plans" style={{ margin: '16px 0' }}>
+              <Drawer class="adjust" summary={<span class="grow">Adjust<span class="sub">{adjustSummary}</span></span>}>
+                <section aria-label="Your plans" class="drawer-body">
                 <h2 class="group-title" style={{ marginTop: 0 }}>Activity</h2>
                 <div class="pick" role="group" aria-label="Activity">
                   {ACTIVITIES.map((a) => (
@@ -166,6 +172,7 @@ export function Today() {
                   )}
                 </div>
               </section>
+              </Drawer>
             }
           />
         )}
@@ -179,4 +186,32 @@ export function Today() {
 function TodayFeedback({ forecast, date, now, activity, effort, duration }: { forecast: Forecast; date: string; now: string; activity: Activity; effort?: Effort; duration: number }) {
   const plan = planDay(forecast, date, { settings: settings.value, ratings: ratings.value, inventory: inventory.value, comfort: comfort.value, activity, effort, duration, routines: routines.value });
   return plan ? <FeedbackCard now={now} advice={plan.advice} activity={activity} /> : null;
+}
+
+/** The four activities most days are, one tap each (Atmospheric concept). The rest live under Adjust. */
+const QUICK: { a: Activity; label: string }[] = [
+  { a: 'walking', label: 'Walking' },
+  { a: 'office', label: 'Office' },
+  { a: 'transport', label: 'Commute' },
+  { a: 'cycling', label: 'Cycling' },
+];
+
+function ActivityPill({ value, onPick }: { value: Activity; onPick: (a: Activity) => void }) {
+  return (
+    <div class="activity-pill" role="group" aria-label="Activity">
+      {QUICK.map(({ a, label }) => (
+        <button
+          type="button"
+          key={a}
+          aria-pressed={a === value}
+          onClick={() => {
+            haptic();
+            onPick(a);
+          }}
+        >
+          {label}
+        </button>
+      ))}
+    </div>
+  );
 }

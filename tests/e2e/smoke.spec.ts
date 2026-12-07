@@ -17,8 +17,9 @@ test('first run: pick a place, skip the rest, and Today gives a verdict', async 
   // "Why this?" opens with that same feels-like number.
   const verdict = page.getByRole('heading', { level: 1 });
   await expect(verdict).toHaveText(/\w/);
-  await expect(page.locator('.answer .feels')).toHaveText(/^Feels -?\d+°$/);
-  await expect(page.locator('.answer .answer-sub')).toContainText(/Air -?\d+°/);
+  // One comfort line: feels-like, then what makes it, then the air.
+  await expect(page.locator('.answer .feels')).toHaveText(/^Feels -?\d+°/);
+  await expect(page.locator('.answer .comfort-line')).toContainText(/Air -?\d+°/);
   await expect(page.locator('main')).toContainText(/coat|jacket|jumper/i);
   const figure = page.getByRole('button', { name: /^Outfit: .+Why this\?$/ });
   await expect(figure).toBeVisible();
@@ -27,20 +28,45 @@ test('first run: pick a place, skip the rest, and Today gives a verdict', async 
   await expect(page.locator('.why-lead')).toContainText(`it will feel like ${feels}`);
 });
 
-test('the verdict, figure, reason and day strip fit above the fold', async ({ page }) => {
+test('the verdict, garments, comfort line and timeline start above the fold', async ({ page }) => {
   await seed(page, RETURNING);
   await page.goto('/');
   const fold = page.viewportSize()!.height;
-  for (const sel of ['.answer .verdict', '.figure-btn', '.feels-line', '.day-strip']) {
+  for (const sel of ['.answer .verdict', '.figure-btn', '.comfort-line', '.garments']) {
     const box = (await page.locator(sel).first().boundingBox())!;
     expect(box.y + box.height, sel).toBeLessThanOrEqual(fold);
   }
+  // The Leave → Return curve begins on the first screen.
+  expect((await page.locator('.curve-card').boundingBox())!.y).toBeLessThan(fold);
+});
+
+test('the Atmospheric design swaps in the activity pill and hourly ribbon', async ({ page }) => {
+  await seed(page, RETURNING);
+  await page.goto('/#/settings');
+  await page.getByRole('radio', { name: 'Atmospheric' }).check({ force: true });
+  await expect(page.locator('html')).toHaveAttribute('data-concept', 'atmospheric');
+  await page.goto('/#/today');
+  const fold = page.viewportSize()!.height;
+  const pill = page.getByRole('group', { name: 'Activity' }).first();
+  await expect(pill.getByRole('button', { name: 'Commute' })).toBeVisible();
+  const ribbon = page.locator('.ribbon');
+  const box = (await ribbon.boundingBox())!;
+  expect(box.y + box.height).toBeLessThanOrEqual(fold);
+  // Leave and Return carry the accent border and say so in words.
+  await expect(ribbon.locator('.tile.edge')).toHaveCount(2);
+  await expect(ribbon).toContainText('Leave');
+  await expect(page.locator('.curve')).toHaveCount(0);
+  await pill.getByRole('button', { name: 'Office' }).click();
+  await expect(pill.getByRole('button', { name: 'Office' })).toHaveAttribute('aria-pressed', 'true');
+  // The choice survives a reload, before first paint.
+  await page.reload();
+  await expect(page.locator('html')).toHaveAttribute('data-concept', 'atmospheric');
 });
 
 test('simple bands lead with feels-like too', async ({ page }) => {
   await seed(page, { ...RETURNING, settings: { placeId: 'p1', engine: 'bands' } });
   await page.goto('/');
-  await expect(page.locator('.answer .feels')).toHaveText(/^Feels -?\d+°$/);
+  await expect(page.locator('.answer .feels')).toHaveText(/^Feels -?\d+°/);
   await expect(page.locator('.hourly .a')).toHaveCount(0);
 });
 
@@ -73,7 +99,11 @@ test.describe('returning user', () => {
 
   test('Week opens a day', async ({ page }) => {
     await page.goto('/#/week');
-    await expect(page.getByRole('heading', { name: /^Next \d+ days$/ })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'What to wear, day by day' })).toBeVisible();
+    // A 7-day garment forecast; the rest of the forecast is one tap away.
+    await expect(page.locator('a.day-row')).toHaveCount(7);
+    await page.getByRole('button', { name: /^Show all \d+ days$/ }).click();
+    await expect(page.locator('a.day-row')).not.toHaveCount(7);
     await page.locator('a.day-row').nth(2).click();
     await expect(page).toHaveURL(/#\/week\/2026-11-28$/);
     await expect(page.getByRole('button', { name: 'All days' })).toBeVisible();
@@ -82,7 +112,12 @@ test.describe('returning user', () => {
   });
 
   test('Trip with one stop shows a packing list', async ({ page }) => {
-    await page.goto('/#/trip');
+    // Four tabs; Trip lives in the place switcher.
+    await page.goto('/');
+    await expect(page.getByRole('navigation', { name: 'Sections' }).getByRole('link')).toHaveCount(4);
+    await page.getByRole('button', { name: /^Place: / }).click();
+    await page.getByRole('link', { name: /Trip mode/ }).click();
+    await expect(page).toHaveURL(/#\/trip$/);
     await page.getByRole('button', { name: 'Plan a trip' }).click();
     const sheet = page.getByRole('dialog');
     await sheet.getByRole('searchbox').fill('Lisbon');

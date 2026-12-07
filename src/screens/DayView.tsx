@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (c) 2026 torrentsec
 
-import { useState } from 'preact/hooks';
+import '../styles/today.css';
+import { useId, useState } from 'preact/hooks';
 import type { Forecast } from '../data/forecast-types';
 import { daysBetween, timeFmt } from '../data/format';
 import { ratings, settings, inventory, comfort, type Routine } from '../data/store';
@@ -17,11 +18,14 @@ import { flagOn } from '../data/flags';
 import { ExtraChips, HourlyStrip, LayerList, Limitations, WhyBody } from '../components/AdviceParts';
 import { FeelsInClothes } from '../components/FeelsInClothes';
 import { Sheet } from '../components/Sheet';
+import { Drawer } from '../components/Drawer';
 import { WeatherMark } from '../components/Marks';
-import { Pictogram, figure } from '../design/pictograms';
+import { CommuteCurve, HourRibbon } from '../components/DayTimeline';
+import { conceptOf } from '../theme';
+import { Pictogram, garmentStack } from '../design/pictograms';
 import { tempColor } from '../design/scale';
 import { outfitLabel, outfitModel } from '../presenters/outfit';
-import { changeNotice, dayChips, feelsLine } from '../presenters/day';
+import { changeNotice, comfortLine, dayChips } from '../presenters/day';
 
 interface Props {
   forecast: Forecast;
@@ -34,16 +38,21 @@ interface Props {
   routines?: Routine[];
   /** Today's answer is the page's main heading, so it is read first (design brief: "Verdict first"). */
   primary?: boolean;
-  /** Rendered between the outfit and the hourly chart (pickers on Today). */
+  /** Rendered after the day's detail (the "Adjust" drawer on Today). */
   controls?: preact.ComponentChildren;
+  /** One-tap activity pill, under the hero card (Atmospheric concept on Today). */
+  quick?: preact.ComponentChildren;
+  /** Inside the detail drawer, with the hours and daylight (air quality on Today). */
+  detail?: preact.ComponentChildren;
   /** Extra cards under the chart (heads-ups, feedback). */
   footer?: preact.ComponentChildren;
 }
 
-export function DayView({ forecast, date, activity, duration, commute, effort, routines, primary, controls, footer }: Props) {
+export function DayView({ forecast, date, activity, duration, commute, effort, routines, primary, controls, quick, detail, footer }: Props) {
   const s = settings.value;
   const units = s.units;
   const [why, setWhy] = useState(false);
+  const wearId = useId();
   const plan = planDay(forecast, date, { settings: s, ratings: ratings.value, inventory: inventory.value, comfort: comfort.value, activity, duration, commute, effort, routines });
   const info = forecast.days.find((d) => d.date === date);
   const fmt = timeFmt(units.clock);
@@ -68,7 +77,6 @@ export function DayView({ forecast, date, activity, duration, commute, effort, r
   const margin = why && advice.science ? adviceMargin(advice, placeOf(forecast), effort) : undefined;
   // Only when a small miss would change the advice; otherwise the section is noise (Sprint 7, #88).
   const marginShown = margin && marginText(margin, units.temp);
-  const line = feelsLine(advice, units.temp);
   // The chips use the same feels-like model as the headline, so the numbers agree.
   const stripByTime = new Map(plan.dayHours.map((h, i) => [h.time, stripFeels?.[i] ?? null]));
   const chips = dayChips({ ...plan, advice }, fmt, units.temp, (h) => stripByTime.get(h.time) ?? h.feels);
@@ -77,49 +85,50 @@ export function DayView({ forecast, date, activity, duration, commute, effort, r
   const Verdict = primary ? 'h1' : 'h2';
   const label = outfitLabel(advice);
 
+  const comfortText = comfortLine(advice, units.temp, fmt);
+  const atmospheric = conceptOf(s.concept) === 'atmospheric';
+  const timeline = { hours: plan.dayHours, feels: stripFeels, inWindow: plan.windowTimes, chips, units };
+  const wear = (
+    <>
+      <LayerList advice={advice} />
+      <ExtraChips advice={advice} units={units} />
+    </>
+  );
+
   return (
     <>
-      <section class="answer" aria-label="What to wear">
+      {/* Decision first: verdict, the clothes, one line of why, all in one card. */}
+      <section class="answer hero-card card" aria-label="What to wear">
         <Verdict class={primary ? 'verdict large-title' : 'verdict'} tabIndex={primary ? -1 : undefined}>{advice.verdict}</Verdict>
         <button type="button" class="figure-btn" onClick={() => setWhy(true)} aria-label={`${label}. Why this?`}>
-          <Pictogram class="outfit-figure" data={figure(outfitModel(advice))} grouped />
+          <Pictogram class="outfit-figure" data={garmentStack(outfitModel(advice))} grouped />
         </button>
-        <p class="feels-line">
-          <span class="temp-key" style={{ background: tempColor(line.value) }} aria-hidden="true" />
-          <span class="feels num">{line.feels}</span>
-          {line.reason && <span class="reason"> — {line.reason}</span>}
-        </p>
-        <p class="answer-sub">
-          {line.air && <span class="num">{line.air}</span>}
-          {line.air && <span aria-hidden="true"> · </span>}
-          <button type="button" class="text-btn" onClick={() => setWhy(true)}>Why this?</button>
-        </p>
-        <p class="summary">{advice.summary}</p>
+        <button type="button" class="comfort-line" onClick={() => setWhy(true)}>
+          <span class="temp-key" style={{ background: tempColor(comfortText.value) }} aria-hidden="true" />
+          <span class="comfort-text">
+            <span class="feels num">{comfortText.text}</span>
+            {comfortText.air && <span class="air num"><span aria-hidden="true"> · </span>{comfortText.air}</span>}
+          </span>
+          <span class="visually-hidden">. Why this?</span>
+          <span class="more-link" aria-hidden="true" />
+        </button>
+        {!atmospheric && wear}
         {certainty === 'low' && <p class="rough-guide">{ROUGH_GUIDE_NOTE}</p>}
       </section>
 
-      {chips.length > 0 && (
-        <ul class="day-strip" aria-label="Your day">
-          {chips.map((ch) => (
-            <li key={ch.label} class={ch.coldest ? 'day-chip coldest' : 'day-chip'}>
-              <WeatherMark kind={ch.glyph} strength={ch.strength} size={24} />
-              <span class="day-chip-text">
-                <span class="day-chip-when">{ch.label}</span>
-                <span class="day-chip-feels num">
-                  <span class="temp-key" style={{ background: tempColor(ch.feelsC) }} aria-hidden="true" />
-                  {ch.feels}
-                </span>
-                {ch.coldest && <span class="day-chip-note">dressed for this</span>}
-              </span>
-            </li>
-          ))}
-        </ul>
-      )}
+      {quick}
       {notice && (
         <p class="notice">
           <WeatherMark kind={/umbrella|waterproof/.test(notice) ? 'rain' : 'sun'} size={20} />
           <span>{notice}</span>
         </p>
+      )}
+      {atmospheric ? <HourRibbon {...timeline} /> : <CommuteCurve {...timeline} />}
+      {atmospheric && (
+        <section class="card wear-card" aria-labelledby={wearId}>
+          <h2 id={wearId} class="card-title">Your layers</h2>
+          {wear}
+        </section>
       )}
       {notes.length > 0 && (
         <ul class="card notes" aria-label="Notes on your day">
@@ -128,22 +137,28 @@ export function DayView({ forecast, date, activity, duration, commute, effort, r
       )}
 
       {flagOn('feels-in-clothes') && <FeelsInClothes advice={advice} place={placeOf(forecast)} />}
-
-      <h2 class="group-title">What to wear</h2>
-      <LayerList advice={advice} />
-      <ExtraChips advice={advice} units={units} />
       <Limitations advice={advice} />
 
       {controls}
 
-      <h2 class="group-title">Next hours</h2>
-      <HourlyStrip hours={plan.dayHours} inWindow={plan.windowTimes} units={units} feels={stripFeels} />
-      {rain.length > 0 && <p class="card" style={{ margin: '4px 0 12px' }}>{rainSummary(rain, fmt)}</p>}
-      {info?.sunrise && info.sunset && (
-        <p class="small-print" style={{ margin: '0 4px' }}>
-          Sunrise {fmt(info.sunrise)} · Sunset {fmt(info.sunset)}
-        </p>
-      )}
+      {/* Progressive disclosure: the detail is a tap away, never in the way. */}
+      <Drawer
+        summary={
+          <>
+            <span class="grow">{atmospheric ? 'Rain, air and daylight' : 'Hour by hour, air and daylight'}</span>
+            {rain.length > 0 && <span class="meta drawer-hint">{rainSummary(rain, fmt)}</span>}
+          </>
+        }
+      >
+        {!atmospheric && <HourlyStrip hours={plan.dayHours} inWindow={plan.windowTimes} units={units} feels={stripFeels} />}
+        {rain.length > 0 && <p class="drawer-line">{rainSummary(rain, fmt)}</p>}
+        {info?.sunrise && info.sunset && (
+          <p class="drawer-line meta">
+            Sunrise {fmt(info.sunrise)} · Sunset {fmt(info.sunset)}
+          </p>
+        )}
+        {detail}
+      </Drawer>
       {footer}
 
       <Sheet open={why} title="Why this?" onClose={() => setWhy(false)}>

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (c) 2026 torrentsec
 
+import { href } from '../router';
 import { useEffect, useState } from 'preact/hooks';
 import { searchPlaces, type Place } from '../data/openmeteo';
 import { locate } from '../data/location';
@@ -124,6 +125,10 @@ export function PlaceSheet({ open, onClose }: { open: boolean; onClose: () => vo
       </ul>
       {err && <p role="alert" class="stale">{err}</p>}
       <PlaceSearch onPick={addAndChoose} label="Add a place" />
+      <a class="row-item plain trip-link" href={href('trip')} onClick={onClose}>
+        <span class="grow">Trip mode<span class="sub">Plan what to pack for somewhere else</span></span>
+        <span class="more-link" aria-hidden="true" />
+      </a>
       <p class="small-print">Name places Home, Work or Gym in Settings.</p>
     </Sheet>
   );

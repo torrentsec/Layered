@@ -4,7 +4,17 @@ All notable changes are listed here, grouped by release (one release per Sprint 
 
 ## [Unreleased]
 
+### Added
+- Two designs, switched in Settings → Appearance → Design. **Editorial** (default): a serif verdict, garment rows with tactile swatches in the hero card, and one Leave → Return feels-like curve. **Atmospheric**: glass cards, amber and slate glows around the coat and umbrella, a one-tap activity pill (Walking, Office, Commute, Cycling) and an hourly ribbon with your leave and return hours outlined.
+- A comfort line under the verdict, in one sentence: "Feels 1° with wind + showers from 09:00 · Air 10°". Tap it for "Why this?".
+- Trip mode in the place switcher.
+
 ### Changed
+- New palette: Alabaster Linen, Warm Oatmeal, Crisp Cotton, Charcoal Ink, Stone Slate, Ochre Warmth and Rain Slate. Newsreader and Inter replace Jost.
+- The outfit is drawn as a stack of garments in one 1.75 px line, open coat over jumper and collar, with the hat, gloves and umbrella beside it. Weather, garment and tab icons use the same line.
+- Four tabs: Today, Week, Wardrobe, Settings. Week shows seven days, with "Show all" for the rest.
+- Activity, effort, out-for and commute times move into an Adjust drawer; the hours, rain, air quality and sunrise and sunset into another.
+- Share is an icon; "there's more" is a chevron, never an underline.
 - New design language (design brief, Dec 2026): Today leads with the verdict and an outfit pictogram, then one line on why ("Feels 1° — strong wind"), then your day as chips. Feels-like is the headline number; the air temperature is secondary.
 - Pictograms replace the abstract composition everywhere: the outfit figure, weather glyphs, garment icons and tab icons share one 24-unit grid. The share poster and app icon draw the same figure.
 - Colour now only carries meaning: blue is cold, red is warm or sun, yellow is wet. Links, buttons and errors are ink.

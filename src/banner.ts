@@ -17,6 +17,6 @@ export function printBanner(): void {
   console.log(
     `%c${MARK}\n\n%clayered — built by torrentsec`,
     'color:#e2332a;font-family:monospace;line-height:1.1',
-    'font:500 13px/1.6 Jost,system-ui,sans-serif;letter-spacing:.04em',
+    'font:500 13px/1.6 Newsreader,Georgia,serif,sans-serif;letter-spacing:.04em',
   );
 }

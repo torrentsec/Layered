@@ -8,7 +8,9 @@ import { fmt24 } from '../engine/time';
 import { figurePrims } from '../design/pictograms/figure';
 import { weatherKindFor } from '../design/pictograms/glyphs';
 import { outfitLabel, outfitModel, garmentFor } from './outfit';
-import { changeNotice, dayChips, feelsLine } from './day';
+import { changeNotice, comfortLine, dayChips, feelsLine } from './day';
+import { garmentStack } from '../design/pictograms/stack';
+import { lineArt } from '../design/pictograms/style';
 import { weekFlag } from './week';
 
 const at = (feels: number, over: Parameters<typeof day>[1] = () => ({})) =>
@@ -57,6 +59,31 @@ describe('outfit figure', () => {
   });
 });
 
+describe('garment stack', () => {
+  it('draws the outer shell last, open over the layers, with its tone glow', () => {
+    const d = garmentStack(outfitModel(at(4)));
+    const layers = [...new Set(d.prims.map((p) => p.layer))];
+    expect(layers.indexOf('outer')).toBeGreaterThan(layers.indexOf('mid'));
+    expect(d.prims.find((p) => p.layer === 'outer')).toMatchObject({ fill: 'warm-tint', glow: 'warm' });
+    expect(d.prims.every((p) => !p.width || p.width <= 1.75)).toBe(true);
+  });
+
+  it('shows optional layers at 35% instead of dashing', () => {
+    const mid = garmentStack(outfitModel(at(18))).prims.filter((p) => p.layer === 'mid');
+    expect(mid.every((p) => p.opacity === 0.35 && !p.dash)).toBe(true);
+  });
+
+  it('carries the umbrella beside the clothes with a rain glow', () => {
+    const d = garmentStack(outfitModel(at(10, () => ({ precipProb: 80, precip: 1, code: 61 }))));
+    expect(d.prims.some((p) => p.layer === 'umbrella' && p.glow === 'wet')).toBe(true);
+  });
+
+  it('line art turns solid ink into outlined tints at one stroke weight', () => {
+    const d = lineArt({ viewBox: '0 0 24 24', prims: [{ layer: 'x', fill: 'ink', d: 'M0 0h4v4z' }] });
+    expect(d.prims[0]).toMatchObject({ fill: 'card', stroke: 'ink', width: 1.75, round: true });
+  });
+});
+
 describe('weather glyphs', () => {
   it('maps codes to the shared grid', () => {
     expect(weatherKindFor(0).kind).toBe('sun');
@@ -87,6 +114,14 @@ describe('day presenter', () => {
     const chips = dayChips({ advice: a, dayHours: a.hours, windowTimes: new Set() }, fmt24, 'c');
     expect(chips.map((c) => c.label)).toEqual(['From 08:00', 'Until 13:00']);
     expect(chips[0].feels).toBe('feels 8°');
+  });
+
+  it('puts feels, wind, rain and air in one comfort line', () => {
+    const wet = at(1, (i) => ({ wind: 45, ...(i >= 1 ? { precipProb: 80, precip: 1, code: 80 } : {}) }));
+    const c = comfortLine(wet, 'c', fmt24);
+    expect(c.text).toBe('Feels 1° with strong wind + showers from 09:00');
+    expect(c.air).toBe('Air 5°');
+    expect(comfortLine(at(8, () => ({ wind: 5 })), 'c', fmt24).text).toBe('Feels 8°');
   });
 
   it('names rain only when it changes what to bring', () => {

@@ -10,6 +10,8 @@ export interface TabDef {
   id: Tab;
   label: string;
   icon: TabIconKind;
+  /** Reached another way (Trip: from the place switcher), so not in the tab bar. */
+  hidden?: boolean;
   load: () => Promise<FunctionComponent>;
 }
 
@@ -18,7 +20,10 @@ export interface TabDef {
 export const TAB_DEFS: TabDef[] = [
   { id: 'today', label: 'Today', icon: 'today', load: () => Promise.resolve(Today) },
   { id: 'week', label: 'Week', icon: 'week', load: () => import('../screens/Week').then((m) => m.Week) },
-  { id: 'trip', label: 'Trip', icon: 'trip', load: () => import('../screens/Trip').then((m) => m.Trip) },
+  { id: 'trip', label: 'Trip', icon: 'trip', hidden: true, load: () => import('../screens/Trip').then((m) => m.Trip) },
   { id: 'wardrobe', label: 'Wardrobe', icon: 'wardrobe', load: () => import('../screens/Wardrobe').then((m) => m.Wardrobe) },
   { id: 'settings', label: 'Settings', icon: 'settings', load: () => import('../screens/Settings').then((m) => m.Settings) },
 ];
+
+/** The four tabs in the bar: Today, Week, Wardrobe, Settings. */
+export const BAR_TABS = TAB_DEFS.filter((t) => !t.hidden);

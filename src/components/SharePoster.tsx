@@ -93,8 +93,11 @@ export function SharePoster({ forecast, date, place, activity, duration, effort 
   };
 
   return (
-    <button type="button" class="text-btn" onClick={() => void onShare()} disabled={busy} aria-label="Share today as a poster">
-      Share
+    <button type="button" class="icon-btn" onClick={() => void onShare()} disabled={busy} aria-label="Share today as a poster" title="Share">
+      {/* The platform share mark: a box with an arrow leaving it. */}
+      <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 3v12M8 7l4-4 4 4M7 11H6a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-6a2 2 0 0 0-2-2h-1" />
+      </svg>
     </button>
   );
 }

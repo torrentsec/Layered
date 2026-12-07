@@ -23,8 +23,8 @@ export default defineConfig({
         scope: '/',
         display: 'standalone',
         orientation: 'portrait',
-        theme_color: '#f3f0ea',
-        background_color: '#f3f0ea',
+        theme_color: '#f6f4ef',
+        background_color: '#f6f4ef',
         categories: ['weather', 'lifestyle'],
         icons: [
           { src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' },

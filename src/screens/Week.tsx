@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (c) 2026 torrentsec
 
-import { useEffect, useRef } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import { localNow } from '../engine/time';
 import { fmtTemp } from '../data/units';
 import { dayLabel, daysBetween, longDate } from '../data/format';
@@ -12,16 +12,18 @@ import { planDay } from '../state/advice';
 import { go, href, route } from '../router';
 import { DayView } from './DayView';
 import { TitleBar } from '../components/TitleBar';
-import { MiniFigure, WeatherMark, weatherOf } from '../components/Marks';
+import { Chevron, MiniFigure, WeatherMark, weatherOf } from '../components/Marks';
 import { WEATHER_WORD } from '../design/pictograms';
 import { weekFlag } from '../presenters/week';
-import { placeLabel } from '../components/PlaceSheet';
+import { PlaceSheet, placeLabel } from '../components/PlaceSheet';
 
 export function Week() {
   const place = currentPlace.value;
   const st = forecastState.value;
   const f = st.forecast;
   const selected = route.value.param;
+  const [all, setAll] = useState(false);
+  const [placesOpen, setPlacesOpen] = useState(false);
 
   useEffect(() => {
     void loadForecast();
@@ -45,16 +47,26 @@ export function Week() {
   const s = settings.value;
   const u = s.units;
   const tomorrow = days[1];
+  const shown = all ? days : days.slice(0, 7);
   const todayPlan = planDay(f, today, { settings: s, ratings: ratings.value, inventory: inventory.value, comfort: comfort.value });
 
   return (
     <>
-      <TitleBar short="Week" title="Week" subtitle={placeLabel(place)} />
+      <TitleBar
+        short="Week"
+        title="Week"
+        subtitle={
+          <button type="button" class="place-btn" onClick={() => setPlacesOpen(true)} aria-label={`Place: ${placeLabel(place)}. Change place or plan a trip`}>
+            <span>{placeLabel(place)}</span>
+            <Chevron />
+          </button>
+        }
+      />
       <main>
         {tomorrow && <TomorrowCard date={tomorrow.date} />}
-        <h2 class="group-title">Next {days.length} days</h2>
+        <h2 class="group-title">What to wear, day by day</h2>
         <ul class="group days" style={{ listStyle: 'none', padding: 0 }}>
-          {days.map((d) => {
+          {shown.map((d) => {
             const plan = planDay(f, d.date, { settings: s, ratings: ratings.value, inventory: inventory.value, comfort: comfort.value });
             const marker = CERTAINTY_LABEL[certaintyFor(daysBetween(today, d.date), plan?.advice.hours ?? [])];
             const flag = plan && todayPlan ? weekFlag(todayPlan.advice, plan.advice) : undefined;
@@ -82,8 +94,12 @@ export function Week() {
             );
           })}
         </ul>
+        {days.length > shown.length && (
+          <button type="button" class="text-btn more show-all" onClick={() => setAll(true)}>Show all {days.length} days</button>
+        )}
         <p class="group-foot">Verdicts use your default {s.commute.enabled ? 'commute' : 'activity'} from Settings.</p>
       </main>
+      <PlaceSheet open={placesOpen} onClose={() => setPlacesOpen(false)} />
     </>
   );
 }

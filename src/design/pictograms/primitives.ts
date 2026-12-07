@@ -6,7 +6,7 @@
 // so the figure on the poster is the figure on Today.
 
 /** What a colour means, never which colour it is. Resolved by the renderer. */
-export type Role = 'ink' | 'knock' | 'muted' | 'cold' | 'warm' | 'wet';
+export type Role = 'ink' | 'knock' | 'muted' | 'cold' | 'warm' | 'wet' | 'card' | 'card-2' | 'warm-tint' | 'wet-tint';
 
 export interface Prim {
   d: string;
@@ -16,6 +16,13 @@ export interface Prim {
   dash?: string;
   /** Groups prims for the layering animation, e.g. "outer" or "umbrella". */
   layer: string;
+  /** What this garment does for you: insulates (warm) or sheds rain and wind (wet). */
+  tone?: 'warm' | 'wet';
+  /** 0–1; optional layers sit at 0.35. */
+  opacity?: number;
+  /** An ambient glow (Concept B): warm for insulation, wet for rain gear. */
+  glow?: 'warm' | 'wet';
+  round?: boolean;
 }
 
 export interface PictogramData {

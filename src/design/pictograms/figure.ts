@@ -33,13 +33,13 @@ export interface OutfitModel {
 }
 
 export const FIGURE_VIEWBOX = '0 0 96 128';
-const CX = 48;
-const NECK_Y = 24;
+export const CX = 48;
+export const NECK_Y = 24;
 
-type Sleeve = 'short' | 'long';
+export type Sleeve = 'short' | 'long';
 
 /** One garment silhouette, grown outward by `e` from the base outline. */
-function garment(e: number, sleeve: Sleeve, hem: number): [number, number][] {
+export function garment(e: number, sleeve: Sleeve, hem: number): [number, number][] {
   const left: [number, number][] =
     sleeve === 'long'
       ? [
@@ -62,9 +62,9 @@ function garment(e: number, sleeve: Sleeve, hem: number): [number, number][] {
   return [...pts, ...mirrored];
 }
 
-const seams = (e: number): string => `${line(28 - e, 40, 28 - e, 68 + e)}${line(68 + e, 40, 68 + e, 68 + e)}`;
+export const seams = (e: number): string => `${line(28 - e, 40, 28 - e, 68 + e)}${line(68 + e, 40, 68 + e, 68 + e)}`;
 
-const HEM = { base: 74, mid: 76, jacket: 84, coat: 92, heavy: 96, waterproof: 86 } as const;
+export const HEM = { base: 74, mid: 76, jacket: 84, coat: 92, heavy: 96, waterproof: 86 } as const;
 
 export function figurePrims(m: OutfitModel): Prim[] {
   const out: Prim[] = [];
@@ -89,9 +89,10 @@ export function figurePrims(m: OutfitModel): Prim[] {
     const e = 6;
     const hem = HEM[m.outer];
     const d = poly(garment(e, 'long', hem));
-    if (m.outerOptional) out.push({ layer: 'outer', stroke: 'ink', width: 2, dash: '4 4', d });
+    const tone = m.outer === 'waterproof' ? 'wet' : 'warm';
+    if (m.outerOptional) out.push({ layer: 'outer', stroke: 'ink', width: 2, dash: '4 4', d, tone });
     else {
-      out.push({ layer: 'outer', fill: 'ink', d });
+      out.push({ layer: 'outer', fill: 'ink', d, tone });
       // Collar and front opening: what makes a coat read as a coat.
       out.push({
         layer: 'outer',

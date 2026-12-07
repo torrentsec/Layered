@@ -10,7 +10,7 @@ import { onboarded } from './data/store';
 import { ToastHost } from './components/Toast';
 import { InstallHint } from './components/InstallHint';
 import { RouteFocus } from './components/RouteFocus';
-import { TAB_DEFS, type TabDef } from './shell/tabs';
+import { BAR_TABS, TAB_DEFS, type TabDef } from './shell/tabs';
 import { TabBar } from './shell/TabBar';
 
 // Settled once at start-up, so adding a place during the flow doesn't end it early.
@@ -64,7 +64,7 @@ export function App() {
           </div>
         )}
       </div>
-      {TAB_DEFS.length > 1 && <TabBar tabs={TAB_DEFS} active={active.id} />}
+      <TabBar tabs={BAR_TABS} active={active.id} />
       <ToastHost />
       <InstallHint />
       <RouteFocus />

@@ -23,23 +23,52 @@ import { Segmented } from './Segmented';
 import { tempColor } from '../design/scale';
 import { weatherKindFor } from '../design/pictograms';
 
+const ROLE: Record<LayerAdvice['kind'], string> = {
+  base: 'Base',
+  mid: 'Mid layer',
+  outer: 'Outer shell',
+  bottoms: 'Legs',
+  footwear: 'Feet',
+};
+
+/** The swatch behind a garment: ochre for insulation, slate for rain gear, oatmeal for knits. */
+function swatchTone(l: LayerAdvice): string {
+  if (l.kind === 'outer') return /waterproof|rain|shell/.test(`${l.category ?? ''} ${l.label}`.toLowerCase()) ? 'wet' : 'warm';
+  return l.kind === 'base' ? 'plain' : 'knit';
+}
+
+/** Garment rows: a tactile swatch, the real garment name, and which layer it is. */
 function LayerRows({ layers }: { layers: LayerAdvice[] }) {
+  // Legs and feet share one row, so the layers that change day to day lead.
+  const tops = layers.filter((l) => l.kind !== 'bottoms' && l.kind !== 'footwear');
+  const below = layers.filter((l) => l.kind === 'bottoms' || l.kind === 'footwear');
   return (
-    <ul class="group" aria-label="What to wear" style={{ listStyle: 'none', padding: 0 }}>
-      {layers.map((l) => {
+    <ul class="garments" aria-label="What to wear">
+      {tops.map((l) => {
         const t = layerText(l);
         return (
-          <li class="row-item" key={l.kind + l.label}>
-            <LayerMark kind={l.kind} category={l.category} label={l.label} />
+          <li class={l.optional ? 'garment is-optional' : 'garment'} key={l.kind + l.label}>
+            <span class={`garment-swatch ${swatchTone(l)}`}><LayerMark kind={l.kind} category={l.category} label={l.label} size={28} /></span>
             <span class="grow">
-              {t.title}
-              {t.sub && <span class="sub">{t.sub}</span>}
+              <span class="garment-name">{t.title}</span>
+              <span class="garment-role">{ROLE[l.kind]}{t.sub ? ` · ${t.sub}` : ''}</span>
             </span>
-            {t.general && <span class="optional general">general advice</span>}
-            {l.optional && <span class="optional">optional</span>}
+            {t.general && <span class="info-pill">general advice</span>}
+            {l.optional && <span class="info-pill">optional</span>}
           </li>
         );
       })}
+      {below.length > 0 && (
+        <li class="garment" key="below">
+          <span class="garment-swatch knit">
+            {below.slice(0, 2).map((l) => <LayerMark key={l.kind} kind={l.kind} category={l.category} label={l.label} size={below.length > 1 ? 18 : 28} />)}
+          </span>
+          <span class="grow">
+            <span class="garment-name">{below.map((l) => layerText(l).title).join(' · ')}</span>
+            <span class="garment-role">{below.map((l) => ROLE[l.kind]).join(' and ')}</span>
+          </span>
+        </li>
+      )}
     </ul>
   );
 }

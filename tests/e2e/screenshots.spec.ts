@@ -16,13 +16,31 @@ test.describe('README screenshots @screenshots', () => {
 
   test('Today', async ({ page }) => {
     await page.goto('/#/today');
-    await expect(page.locator('.answer .feels')).toHaveText(/^Feels -?\d+°$/);
+    await expect(page.locator('.answer .feels')).toHaveText(/^Feels -?\d+°/);
     await page.screenshot({ path: out('today'), animations: 'disabled' });
+  });
+
+  for (const scheme of ['light', 'dark'] as const) {
+    test(`Today, Atmospheric, ${scheme}`, async ({ page }) => {
+      await page.emulateMedia({ colorScheme: scheme });
+      // Runs after the seed above, so the concept lands on top of the returning user's settings.
+      await page.addInitScript(() => localStorage.setItem('layered:v1:settings', JSON.stringify({ placeId: 'p1', concept: 'atmospheric' })));
+      await page.goto('/#/today');
+      await expect(page.locator('.ribbon')).toBeVisible();
+      await page.screenshot({ path: out(scheme === 'light' ? 'today-atmospheric' : 'today-atmospheric-dark'), animations: 'disabled' });
+    });
+  }
+
+  test('Today, Editorial, dark', async ({ page }) => {
+    await page.emulateMedia({ colorScheme: 'dark' });
+    await page.goto('/#/today');
+    await expect(page.locator('.curve')).toBeVisible();
+    await page.screenshot({ path: out('today-dark'), animations: 'disabled' });
   });
 
   test('Week', async ({ page }) => {
     await page.goto('/#/week');
-    await expect(page.getByRole('heading', { name: /^Next \d+ days$/ })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'What to wear, day by day' })).toBeVisible();
     await page.screenshot({ path: out('week'), animations: 'disabled' });
   });
 

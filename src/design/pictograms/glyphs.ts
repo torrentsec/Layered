@@ -145,8 +145,8 @@ export const figure = (m: OutfitModel): PictogramData => ({ viewBox: FIGURE_VIEW
 export type TabIconKind = 'today' | 'week' | 'trip' | 'wardrobe' | 'settings';
 
 export function tabIcon(kind: TabIconKind, filled: boolean): PictogramData {
-  const solid = (d: string): Prim => (filled ? { layer: kind, fill: 'ink', d } : { layer: kind, stroke: 'ink', width: 2, d });
-  const stroke = (d: string, width = 2): Prim => ({ layer: kind, stroke: filled ? 'knock' : 'ink', width, d });
+  const solid = (d: string): Prim => (filled ? { layer: kind, fill: 'ink', d } : { layer: kind, stroke: 'ink', width: 1.75, d });
+  const stroke = (d: string, width = 1.75): Prim => ({ layer: kind, stroke: filled ? 'knock' : 'ink', width, d });
   const p: Prim[] = [];
   switch (kind) {
     case 'today':
@@ -158,22 +158,23 @@ export function tabIcon(kind: TabIconKind, filled: boolean): PictogramData {
     case 'week':
       p.push(solid(rect(3, 5, 18, 16)));
       p.push({ layer: kind, fill: 'ink', d: rect(3, 5, 18, 4) });
-      p.push({ layer: kind, stroke: 'ink', width: 2, d: line(8, 2, 8, 6) + line(16, 2, 16, 6) });
+      p.push({ layer: kind, stroke: 'ink', width: 1.75, d: line(8, 2, 8, 6) + line(16, 2, 16, 6) });
       p.push(stroke(line(7, 13, 9, 13) + line(11, 13, 13, 13) + line(15, 13, 17, 13) + line(7, 17, 9, 17) + line(11, 17, 13, 17)));
       break;
     case 'trip':
       p.push(solid(rect(3, 8, 18, 12)));
-      p.push({ layer: kind, stroke: 'ink', width: 2, d: poly([[9, 8], [9, 4], [15, 4], [15, 8]], false) + line(7, 20, 7, 22) + line(17, 20, 17, 22) });
+      p.push({ layer: kind, stroke: 'ink', width: 1.75, d: poly([[9, 8], [9, 4], [15, 4], [15, 8]], false) + line(7, 20, 7, 22) + line(17, 20, 17, 22) });
       p.push(stroke(line(3, 13, 21, 13)));
       break;
     case 'wardrobe':
-      p.push({ layer: kind, stroke: 'ink', width: 2, d: 'M10 6a2 2 0 1 1 2 2v2' });
+      p.push({ layer: kind, stroke: 'ink', width: 1.75, d: 'M10 6a2 2 0 1 1 2 2v2' });
       p.push(solid(poly([[12, 10], [22, 18], [22, 20], [2, 20], [2, 18]])));
       break;
     case 'settings':
-      p.push({ layer: kind, stroke: 'ink', width: 2, d: line(3, 6, 21, 6) + line(3, 12, 21, 12) + line(3, 18, 21, 18) });
-      p.push({ layer: kind, fill: filled ? 'ink' : 'knock', stroke: 'ink', width: 2, d: circle(8, 6, 2.5) + circle(16, 12, 2.5) + circle(10, 18, 2.5) });
+      p.push({ layer: kind, stroke: 'ink', width: 1.75, d: line(3, 6, 21, 6) + line(3, 12, 21, 12) + line(3, 18, 21, 18) });
+      p.push({ layer: kind, fill: filled ? 'ink' : 'knock', stroke: 'ink', width: 1.75, d: circle(8, 6, 2.5) + circle(16, 12, 2.5) + circle(10, 18, 2.5) });
       break;
   }
+  for (const q of p) q.round = true;
   return { viewBox: G, prims: p };
 }

@@ -4,4 +4,6 @@
 export * from './primitives';
 export * from './figure';
 export * from './glyphs';
+export { lineArt } from './style';
+export { garmentStack, STACK_VIEWBOX } from './stack';
 export { Pictogram, ROLE_VAR } from './Pictogram';

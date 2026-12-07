@@ -12,6 +12,8 @@ import type { EngineChoice } from './engine-choice';
 import { DEFAULT_UNITS, type Units } from './units';
 
 export type Theme = 'system' | 'light' | 'dark';
+/** The visual concept: A, Tactile Editorial (default), or B, Atmospheric Glass. */
+export type Concept = 'editorial' | 'atmospheric';
 
 export interface Commute {
   enabled: boolean;
@@ -58,6 +60,8 @@ export interface Settings {
   commute: Commute;
   manualOffset: number;
   theme: Theme;
+  /** Missing means editorial. */
+  concept?: Concept;
   placeId: string | null;
   notify: NotifyPrefs;
   syncCode?: string;

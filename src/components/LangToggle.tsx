@@ -18,7 +18,7 @@ export function LangToggle() {
   return (
     <div class="lang-toggle" role="group" aria-label={current === 'ko' ? '언어' : 'Language'} translate={false}>
       {LANGS.map((l) => (
-        <button type="button" key={l} lang={l === 'ko' ? 'ko' : 'en'} aria-pressed={l === current} aria-label={LANG_NAME[l]} onClick={() => pick(l)}>
+        <button type="button" key={l} lang={l === 'ko' ? 'ko' : 'en'} aria-pressed={l === current} aria-label={`${LANG_SHORT[l]} ${LANG_NAME[l]}`} onClick={() => pick(l)}>
           {LANG_SHORT[l]}
         </button>
       ))}

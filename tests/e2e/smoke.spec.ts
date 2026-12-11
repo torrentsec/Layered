@@ -151,3 +151,19 @@ test.describe('returning user', () => {
     await expect(page.locator('meta[name="color-scheme"]')).toHaveAttribute('content', 'light');
   });
 });
+
+test('the EN | 한 toggle switches the whole app to Korean and back', async ({ page }) => {
+  await seed(page, RETURNING);
+  await page.goto('/');
+  await expect(page.getByRole('navigation', { name: 'Sections' })).toContainText('Wardrobe');
+  await page.getByRole('button', { name: '한국어' }).click();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'ko');
+  await expect(page.getByRole('navigation', { name: '섹션' })).toContainText('옷장');
+  await expect(page.locator('.answer .feels')).toHaveText(/^체감 -?\d+°/);
+  // Remembered across a reload.
+  await page.reload();
+  await expect(page.getByRole('navigation', { name: '섹션' })).toContainText('설정');
+  await page.getByRole('button', { name: 'English' }).click();
+  await expect(page.getByRole('navigation', { name: 'Sections' })).toContainText('Settings');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en-GB');
+});

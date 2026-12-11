@@ -95,3 +95,16 @@
   --card-border: light-dark(rgb(255 255 255 / 0.9), rgb(255 255 255 / 0.08));
   --shadow-card: 0 8px 28px rgb(26 25 23 / 0.07);
 }
+
+/*
+ * Korean. Inter and Newsreader have no Hangul, so each stack names the
+ * platform's Korean face before its generic fallback, and words wrap whole
+ * (keep-all) rather than mid-syllable-block.
+ */
+:root:lang(ko) {
+  --font-serif: 'Newsreader', 'Iowan Old Style', 'AppleMyungjo', 'Noto Serif KR', 'Nanum Myeongjo', Georgia, serif;
+  --font-sans: 'Inter Variable', 'Inter', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', system-ui, sans-serif;
+  --tracking-verdict: -0.01em;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}

@@ -8,6 +8,7 @@ import { here, onboarded, patchSettings, places } from '../data/store';
 import { go } from '../router';
 import { PlaceSearch } from '../components/PlaceSheet';
 import { haptic } from '../components/haptics';
+import { LangToggle } from '../components/LangToggle';
 import { PreferenceRows, SensitivityPicker } from './settings/Comfort';
 
 const STEPS = 3;
@@ -74,7 +75,10 @@ export function Onboarding() {
     <div class="app" style={{ paddingTop: 'calc(16px + var(--safe-top))', paddingBottom: 'calc(24px + var(--safe-bottom))' }}>
       <header style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', minHeight: '44px' }}>
         <span class="small-print" style={{ margin: 0 }}>Step {step} of {STEPS}</span>
-        <button type="button" class="text-btn" onClick={finish}>Skip setup</button>
+        <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
+          <LangToggle />
+          <button type="button" class="text-btn" onClick={finish}>Skip setup</button>
+        </span>
       </header>
       <main>
         {step === 1 && (

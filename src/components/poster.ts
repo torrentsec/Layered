@@ -4,6 +4,7 @@
 import type { LayerAdvice } from '../engine/types';
 import { tempColor } from '../design/scale';
 import { garmentGlyph, garmentStack, lineArt, type OutfitModel, type PictogramData, type Role } from '../design/pictograms';
+import { t } from '../i18n/lang';
 import { garmentFor } from '../presenters/outfit';
 
 export const POSTER_W = 1080;
@@ -43,7 +44,8 @@ export interface PosterData {
   /** Already in the user's units, e.g. "Feels 3° / 9°". */
   feelsLabel: string;
   verdict: string;
-  layers: { kind: MarkKind; label: string }[];
+  /** `label` is the English the mark is drawn from; `text`, when given, is what's written. */
+  layers: { kind: MarkKind; label: string; text?: string }[];
   /** °C, for the temperature key beside the figure. */
   feels: number;
   /** The outfit figure, the same one Today draws. */
@@ -171,10 +173,10 @@ export function layoutPoster(d: PosterData, measure: Measure): PosterLayout {
   let bottom = y;
 
   let ry = HERO.y + 260 * HERO.scale + 80;
-  text.push({ text: 'Wear', font: font(600, 26, 'body'), color: PAPER.muted, x: RIGHT_X, y: ry });
+  text.push({ text: t('Wear'), font: font(600, 26, 'body'), color: PAPER.muted, x: RIGHT_X, y: ry });
   ry += 30;
   const labelW = RIGHT_W - MARK - 20;
-  const rows = d.layers.map((l) => wrapText(l.label, labelW, measure, font(400, 32, 'body')));
+  const rows = d.layers.map((l) => wrapText(l.text ?? l.label, labelW, measure, font(400, 32, 'body')));
   // Rows shrink rather than run into the footer when the outfit is long.
   const rowH = (n: number, size: number, mark: number) => mark + (n - 1) * size * 1.2;
   const total = rows.reduce((n, r) => n + rowH(r.length, 32, MARK) + 22, 0);

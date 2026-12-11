@@ -1182,3 +1182,29 @@ input[type='range'] {
 h1[tabindex='-1']:focus {
   outline: none;
 }
+
+/* ---- language toggle: EN | 한 ---- */
+.lang-toggle {
+  display: inline-flex;
+  flex: none;
+  padding: 2px;
+  border-radius: 999px;
+  background: var(--surface-2);
+}
+
+.lang-toggle button {
+  min-width: 34px;
+  min-height: 40px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--ink-2);
+  font: 600 14px/1 var(--font-sans);
+}
+
+.lang-toggle button[aria-pressed='true'] {
+  background: var(--color-card);
+  color: var(--ink);
+  box-shadow: 0 0 0 1px var(--color-line-strong);
+}

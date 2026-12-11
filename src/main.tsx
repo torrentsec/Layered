@@ -8,11 +8,16 @@ import { initTheme } from './theme';
 import { printBanner } from './banner';
 import { runWardrobeMigration } from './data/migrate';
 import { startHistory } from './state/history';
+import { lang, loadLang } from './i18n/lang';
+import { startTranslating } from './i18n/dom';
 
 runWardrobeMigration();
 initTheme();
 printBanner();
 startHistory();
+// Korean readers wait for the catalogue (one cached chunk) rather than see a flash of English.
+await loadLang(lang.peek()).catch(() => undefined);
+startTranslating();
 render(<App />, document.getElementById('app')!);
 // Resubscribing can wait until the page has loaded; importing it eagerly would
 // bring the whole Notifications section into the start-up bundle.

@@ -5,6 +5,7 @@ All notable changes are listed here, grouped by release (one release per Sprint 
 ## [Unreleased]
 
 ### Added
+- Korean. An EN | 한 toggle on Today and in onboarding, and Settings → Appearance → Language, switches the whole app, including the engine's sentences ("체감 3° · 강한 바람 + 09:00부터 소나기"), dates and 12-hour times. A Korean browser starts in Korean; the choice is remembered on the device. The Korean text loads as its own chunk, so English readers download nothing extra.
 - Two designs, switched in Settings → Appearance → Design. **Editorial** (default): a serif verdict, garment rows with tactile swatches in the hero card, and one Leave → Return feels-like curve. **Atmospheric**: glass cards, amber and slate glows around the coat and umbrella, a one-tap activity pill (Walking, Office, Commute, Cycling) and an hourly ribbon with your leave and return hours outlined.
 - A comfort line under the verdict, in one sentence: "Feels 1° with wind + showers from 09:00 · Air 10°". Tap it for "Why this?".
 - Trip mode in the place switcher.

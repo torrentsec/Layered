@@ -16,6 +16,7 @@ import { Sheet } from '../components/Sheet';
 import { PlaceSearch } from '../components/PlaceSheet';
 import { LayerMark, MiniFigure, TabMark } from '../components/Marks';
 import { toast } from '../components/Toast';
+import { t as tr } from '../i18n/lang';
 import { haptic } from '../components/haptics';
 
 const todayIso = () => new Date().toISOString().slice(0, 10);
@@ -39,7 +40,7 @@ export function Trip() {
     go('trip', t.id);
   };
   const remove = (t: TripT) => {
-    if (!confirm(`Delete “${t.name || 'this trip'}”?`)) return;
+    if (!confirm(tr(`Delete “${t.name || 'this trip'}”?`))) return;
     trips.value = trips.value.filter((x) => x.id !== t.id);
     setEditing(null);
     go('trip');
@@ -192,10 +193,10 @@ function TripDetail({ trip, onEdit }: { trip: TripT; onEdit: () => void }) {
 
   const share = async () => {
     if (!plan) return;
-    const text = packingText(`Packing for ${title}`, plan.packing, trip.checked);
+    const text = packingText(tr(`Packing for ${title}`), plan.packing.map((i) => ({ ...i, label: tr(i.label) })), trip.checked);
     try {
       if (navigator.share) {
-        await navigator.share({ title: `Packing for ${title}`, text });
+        await navigator.share({ title: tr(`Packing for ${title}`), text });
         return;
       }
       await navigator.clipboard.writeText(text);

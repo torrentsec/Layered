@@ -6,6 +6,7 @@ import { DEFAULT_SETTINGS, exportBundle, importBundle, settings } from '../../da
 import { clearStorage, deleteServerCopy, wipeDevice } from '../../data/sync';
 import { Sheet } from '../../components/Sheet';
 import { toast } from '../../components/Toast';
+import { t } from '../../i18n/lang';
 
 type Wipe = 'confirm' | 'working' | 'server-failed' | 'done';
 
@@ -67,7 +68,7 @@ export function DataSection() {
         type="button"
         class="row-item plain"
         onClick={() => {
-          if (!confirm('Reset all settings to their defaults? Places, wardrobe and trips are kept.')) return;
+          if (!confirm(t('Reset all settings to their defaults? Places, wardrobe and trips are kept.'))) return;
           settings.value = { ...DEFAULT_SETTINGS, placeId: s.placeId, notify: s.notify };
         }}
       >

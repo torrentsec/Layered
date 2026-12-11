@@ -13,6 +13,8 @@
       try {
         document.querySelector('meta[name="color-scheme"]').content = localStorage.getItem('color-scheme') || 'light dark';
         document.documentElement.dataset.concept = localStorage.getItem('layered-concept') || 'editorial';
+        var l = localStorage.getItem('layered-lang') || (/^ko\b/i.test(navigator.language) ? 'ko' : 'en');
+        document.documentElement.lang = l === 'ko' ? 'ko' : 'en-GB';
       } catch (e) {}
     </script>
     <meta name="theme-color" content="#f6f4ef" />

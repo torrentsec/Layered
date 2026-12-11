@@ -14,6 +14,7 @@ import { feelsRange } from '../data/why-science';
 import { outfitModel } from '../presenters/outfit';
 import { loadPosterFonts, posterFilename, renderPoster, type PosterData } from './poster';
 import { toast } from './Toast';
+import { t } from '../i18n/lang';
 
 interface Props {
   forecast: Forecast;
@@ -56,12 +57,14 @@ export function SharePoster({ forecast, date, place, activity, duration, effort 
     const a = plan.advice;
     const data: PosterData = {
       place,
-      dateLabel: longDate(date),
-      feelsLabel: `Feels ${fmtTemp(feelsRange(a).min, s.units.temp)} to ${fmtTemp(feelsRange(a).max, s.units.temp)}`,
-      verdict: a.verdict,
+      // The poster is drawn, not rendered, so it's translated here rather than on the page.
+      dateLabel: t(longDate(date)),
+      feelsLabel: t(`Feels ${fmtTemp(feelsRange(a).min, s.units.temp)} to ${fmtTemp(feelsRange(a).max, s.units.temp)}`),
+      verdict: t(a.verdict),
       layers: a.layers.map((l) => ({
         kind: l.kind,
         label: `${layerText(l).title}${l.optional ? ', optional' : ''}`,
+        text: t(`${layerText(l).title}${l.optional ? ', optional' : ''}`),
       })),
       feels: feelsRange(a).min,
       outfit: outfitModel(a),

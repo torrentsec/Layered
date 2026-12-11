@@ -4,6 +4,7 @@
 import { patchSettings, settings, type Concept, type Theme } from '../../data/store';
 import { Segmented } from '../../components/Segmented';
 import { conceptOf } from '../../theme';
+import { LANGS, LANG_NAME, lang, setLang, type Lang } from '../../i18n/lang';
 
 const CONCEPT_NOTE: Record<Concept, string> = {
   editorial: 'Serif verdict, garment swatches and one Leave → Return curve. Calm and tactile.',
@@ -25,6 +26,10 @@ export function AppearanceSection() {
           onChange={(c) => patchSettings({ concept: c })}
         />
         <p class="small-print">{CONCEPT_NOTE[concept]}</p>
+        <p class="field-label">Language</p>
+        <div translate={false}>
+          <Segmented<Lang> label={lang.value === 'ko' ? '언어' : 'Language'} value={lang.value} options={LANGS.map((l) => ({ value: l, label: LANG_NAME[l] }))} onChange={(l) => void setLang(l)} />
+        </div>
         <p class="field-label">Theme</p>
         <Segmented<Theme> label="Theme" value={s.theme} options={[{ value: 'system', label: 'System' }, { value: 'light', label: 'Light' }, { value: 'dark', label: 'Dark' }]} onChange={(theme) => patchSettings({ theme })} />
       </div>

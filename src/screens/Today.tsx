@@ -21,6 +21,7 @@ import { haptic } from '../components/haptics';
 import { SharePoster } from '../components/SharePoster';
 import { Drawer } from '../components/Drawer';
 import { conceptOf } from '../theme';
+import { LangToggle } from '../components/LangToggle';
 
 const DURATIONS = [2, 5, 10].map((h) => ({ value: h, label: `${h} h` }));
 const EFFORT_OPTIONS = EFFORTS.map((e) => ({ value: e, label: EFFORT_LABEL[e] }));
@@ -73,6 +74,7 @@ export function Today() {
           {f && <span class="head-date"><span aria-hidden="true">· </span>{longDate(date)}</span>}
           <span class="grow" />
           {place && f && <SharePoster forecast={f} date={date} place={title} activity={activity} duration={duration} effort={dayEffort} />}
+          <LangToggle />
         </div>
         {f && (() => {
           const at = fmt(localNow(f.utcOffsetSeconds, f.fetchedAt));
